@@ -1,6 +1,8 @@
 /* Tampilan & navigasi aplikasi toko bangunan. */
 'use strict';
 
+const APP_VERSION = '2026-12-20.5';
+
 /* ================= Utilitas ================= */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -1396,7 +1398,7 @@ function viewSettings() {
       <h3>⚠️ Zona berbahaya</h3>
       <button class="btn danger-ghost block" data-action="reset-all">🗑️ Hapus semua data</button>
     </section>
-    <p class="muted center small">Aplikasi Toko Bangunan · data ${Store.data.items.length} barang, ${Store.data.sales.length} penjualan</p>`;
+    <p class="muted center small">Aplikasi Toko Bangunan · versi ${APP_VERSION} · data ${Store.data.items.length} barang, ${Store.data.sales.length} penjualan</p>`;
   return {
     title: 'Pengaturan', tab: 'more', back: '/lainnya', html,
     mount() {
@@ -1807,5 +1809,20 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 boot();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  // Versi baru aplikasi terpasang: muat ulang sekali agar langsung terpakai.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    if (isEditing()) { toast('Versi baru tersedia — tutup & buka lagi aplikasinya'); return; }
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+    .then(reg => {
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 30 * 60 * 1000);
+    })
+    .catch(() => {});
 }
