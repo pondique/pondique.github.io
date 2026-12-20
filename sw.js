@@ -2,7 +2,7 @@
  * Strategi: ambil versi terbaru dari internet dulu (cek cepat ke server), dan jika
  * tidak ada sinyal / terlalu lama, pakai salinan yang tersimpan di HP.
  * Naikkan VERSION setiap ada perubahan file. */
-const VERSION = '2026-12-20.5';
+const VERSION = '2026-12-20.6';
 const CACHE = 'toko-bangunan-' + VERSION;
 const ASSETS = [
   './', './index.html', './css/style.css', './js/firebase-config.js', './js/store.js', './js/cloud.js', './js/photos.js', './js/app.js',

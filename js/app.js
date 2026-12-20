@@ -1,7 +1,64 @@
 /* Tampilan & navigasi aplikasi toko bangunan. */
 'use strict';
 
-const APP_VERSION = '2026-12-20.5';
+const APP_VERSION = '2026-12-20.6';
+
+/* ================= Ikon (garis, satu warna) ================= */
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
+  receipt: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 11h6M9 15h4"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  chev: '<path d="m9 6 6 6-6 6"/>',
+  back: '<path d="m15 5-7 7 7 7"/>',
+  more: '<circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  share: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/>',
+  printer: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.4a1 1 0 0 0 1-.8L21 8H6"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  alert: '<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+  cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 11.5 3.3 3.3 0 0 0 7 18z"/>',
+  cloudOff: '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 11.5 3.3 3.3 0 0 0 7 18z"/><path d="M3 3l18 18"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>',
+  wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
+  chart: '<path d="M4 20h16"/><path d="M7 16v-4M12 16V6M17 16v-7"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  listCheck: '<path d="M11 6h9M11 12h9M11 18h9"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+  upload: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 21h14"/>',
+  chat: '<path d="M4 20l1.4-3.9A8 8 0 1 1 8 19z"/>',
+  clip: '<path d="M20 11.5 12.2 19.3a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15 7"/>',
+  logout: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  database: '<ellipse cx="12" cy="5.5" rx="8" ry="2.5"/><path d="M4 5.5v13c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5v-13M4 12c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5"/>',
+  file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+  zap: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>'
+};
+const ic = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+const dataAttrs = d => Object.entries(d || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
+const headBtn = (icon, action, label, data) => `<button class="icon-btn" data-action="${action}" aria-label="${esc(label)}" ${dataAttrs(data)}>${ic(icon)}</button>`;
+
+function menuItem(o) {
+  const inner = `<span class="mi-icon">${ic(o.icon)}</span><div><b>${esc(o.label)}</b>${o.sub ? `<small>${o.sub}</small>` : ''}</div>${o.count ? `<b class="count">${o.count}</b>` : ''}${ic('chev', 'sm chev')}`;
+  return o.href ? `<a class="menu-item" href="${o.href}">${inner}</a>` : `<button class="menu-item" data-action="${o.action}" ${dataAttrs(o.data)}>${inner}</button>`;
+}
+
+/* Menu aksi (dari tombol ⋯) */
+function openSheet(title, items) {
+  openModal(title, `<div class="sheet">${items.filter(Boolean).map(it => it.href
+    ? `<a class="sheet-item" href="${it.href}">${ic(it.icon)}<span>${esc(it.label)}</span></a>`
+    : `<button class="sheet-item ${it.danger ? 'danger' : ''}" data-action="${it.action}" ${dataAttrs(it.data)}>${ic(it.icon)}<span>${esc(it.label)}</span></button>`).join('')}</div>`);
+}
 
 /* ================= Utilitas ================= */
 const $ = (s, el = document) => el.querySelector(s);
@@ -70,12 +127,11 @@ function stockBadge(it) {
   const low = Store.isLow(it);
   const out = (Number(it.stock) || 0) <= 0;
   const cls = out ? 'badge danger' : low ? 'badge warn' : 'badge';
-  const icon = out ? '⛔ ' : low ? '⚠️ ' : '';
-  return `<span class="${cls}">${icon}${fmtNum(it.stock)} ${esc(it.unit)}</span>`;
+  return `<span class="${cls}">${out || low ? ic('alert', 'sm') : ''}${fmtNum(it.stock)} ${esc(it.unit)}</span>`;
 }
 
 function emptyState(icon, text, btn) {
-  return `<div class="empty"><div class="empty-icon">${icon}</div><p>${text}</p>${btn || ''}</div>`;
+  return `<div class="empty"><div class="empty-icon">${ic(icon, 'lg')}</div><p>${text}</p>${btn || ''}</div>`;
 }
 
 function categoryOptions(selected) {
@@ -89,7 +145,7 @@ function openModal(title, html, onMount) {
   wrap.className = 'modal-wrap';
   wrap.id = 'modal';
   wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
-      <div class="modal-head"><h2>${esc(title)}</h2><button class="icon-btn" data-action="close-modal" aria-label="Tutup">✕</button></div>
+      <div class="modal-head"><h2>${esc(title)}</h2><button class="icon-btn" data-action="close-modal" aria-label="Tutup">${ic('x')}</button></div>
       <div class="modal-body">${html}</div></div>`;
   wrap.addEventListener('click', e => { if (e.target === wrap) closeModal(); });
   document.body.appendChild(wrap);
@@ -194,7 +250,11 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
   if (!el) return;
   const fn = actions[el.dataset.action];
-  if (fn) { e.preventDefault(); fn(el, e); }
+  if (fn) {
+    e.preventDefault();
+    if (el.closest('.sheet')) closeModal();
+    fn(el, e);
+  }
 });
 actions['close-modal'] = () => closeModal();
 actions['back'] = el => go(el.dataset.to || '/');
@@ -209,15 +269,14 @@ function viewHome() {
     return {
       title: name, tab: 'home',
       html: `<div class="card welcome">
-        <h2>Selamat datang! 👋</h2>
-        <p>Aplikasi ini menggantikan buku catatan toko: daftar barang, stok di mobil box, penjualan & nota, pesanan pelanggan, dan daftar belanja mingguan.</p>
-        <p class="muted">Mulai dengan salah satu cara di bawah:</p>
-        <div class="stack">
-          <a class="btn primary big" href="#/barang/baru">➕ Tambah barang pertama</a>
-          <button class="btn big" data-action="import-csv">📄 Impor daftar barang dari Excel (CSV)</button>
-          <button class="btn big" data-action="import-backup">♻️ Pulihkan dari file backup</button>
-          ${Cloud.enabled ? '' : '<button class="btn ghost" data-action="sample-data">🧪 Coba dulu dengan contoh data</button>'}
-        </div>
+        <h2>Selamat datang</h2>
+        <p class="muted">Catat barang, stok di mobil box, penjualan, pesanan pelanggan, dan belanja mingguan di satu tempat.</p>
+        <a class="btn primary big block" href="#/barang/baru">Tambah barang pertama</a>
+      </div>
+      <div class="menu">
+        ${menuItem({ icon: 'upload', label: 'Impor dari Excel (CSV)', sub: 'Cepat untuk ratusan barang', action: 'import-csv' })}
+        ${menuItem({ icon: 'database', label: 'Pulihkan dari backup', action: 'import-backup' })}
+        ${Cloud.enabled ? '' : menuItem({ icon: 'flask', label: 'Coba dengan contoh data', sub: 'Bisa dihapus lagi di Pengaturan', action: 'sample-data' })}
       </div>`
     };
   }
@@ -231,39 +290,32 @@ function viewHome() {
   const debtTotal = debts.reduce((a, s) => a + s.total - s.paid, 0);
   const lb = d.settings.lastBackup;
   const daysSinceBackup = lb ? Math.floor((Date.now() - new Date(lb)) / 86400000) : null;
+  const qbtn = (href, icon, label, count) => `<a class="qbtn" href="${href}"><span class="qicon">${ic(icon)}</span>${label}${count ? `<b class="count">${count}</b>` : ''}</a>`;
+  const section = (title, n, link, body) => `<section class="card"><div class="card-head"><h3>${title} <span class="muted">${n}</span></h3>${link || ''}</div>${body}</section>`;
 
   let html = `<p class="hello">${esc(dateStr)}</p>`;
   if (!Cloud.enabled && (daysSinceBackup === null || daysSinceBackup >= 7)) {
-    html += `<div class="banner warn">💾 ${lb ? `Backup terakhir ${daysSinceBackup} hari lalu.` : 'Data belum pernah di-backup.'} Data hanya tersimpan di HP ini — buat backup agar aman.
-      <button class="btn small" data-action="backup">Backup sekarang</button></div>`;
+    html += `<button class="notice" data-action="backup">${ic('database')}<span>${lb ? `Backup terakhir ${daysSinceBackup} hari lalu` : 'Data belum pernah di-backup'} — ketuk untuk backup</span>${ic('chev', 'sm')}</button>`;
   }
-  html += `<div class="stats">
-      <div class="stat"><span class="stat-label">Penjualan hari ini</span><span class="stat-value">${rp(today.omzet)}</span><span class="stat-sub">${today.count} transaksi</span></div>
-      <div class="stat"><span class="stat-label">Laba kotor hari ini</span><span class="stat-value">${rp(today.laba)}</span><span class="stat-sub">omzet − modal</span></div>
-    </div>
-    <div class="quick">
-      <a class="qbtn" href="#/jual"><span>🧾</span>Jual Barang</a>
-      <a class="qbtn" href="#/pesanan/baru"><span>📝</span>Pesanan Baru</a>
-      <a class="qbtn" href="#/belanja"><span>🛒</span>Daftar Belanja${d.shopping.length ? `<b class="count">${d.shopping.length}</b>` : ''}</a>
-      <a class="qbtn" href="#/barang/baru"><span>➕</span>Tambah Barang</a>
-    </div>`;
-
-  if (ready.length) {
-    html += `<section class="card"><div class="card-head"><h3>📦 Siap diserahkan ke pelanggan (${ready.length})</h3><a href="#/pesanan" data-action="orders-tab" data-tab="siap">Lihat</a></div>
-      ${ready.slice(0, 5).map(orderRow).join('')}</section>`;
-  }
-  if (waiting.length) {
-    html += `<section class="card"><div class="card-head"><h3>⏳ Pesanan belum dibelanjakan (${waiting.length})</h3><a href="#/pesanan" data-action="orders-tab" data-tab="menunggu">Lihat</a></div>
-      ${waiting.slice(0, 5).map(orderRow).join('')}</section>`;
-  }
-  html += `<section class="card"><div class="card-head"><h3>⚠️ Stok menipis (${low.length})</h3>${low.length ? '<a href="#/barang?low=1">Lihat semua</a>' : ''}</div>
-    ${low.length ? low.slice(0, 6).map(itemRow).join('') + `<button class="btn block" data-action="autofill-go">🛒 Masukkan ke daftar belanja</button>` : '<p class="muted">Semua stok aman. 👍</p>'}</section>`;
+  html += `<section class="hero">
+      <div class="hero-label">Penjualan hari ini</div>
+      <div class="hero-value">${rp(today.omzet)}</div>
+      <div class="hero-row"><div><span>Laba kotor</span><b>${rp(today.laba)}</b></div><div><span>Transaksi</span><b>${today.count}</b></div></div>
+    </section>
+    <nav class="quick">
+      ${qbtn('#/jual', 'receipt', 'Jual')}
+      ${qbtn('#/pesanan/baru', 'clipboard', 'Pesanan baru')}
+      ${qbtn('#/belanja', 'cart', 'Belanja', d.shopping.length)}
+      ${qbtn('#/barang/baru', 'plus', 'Barang baru')}
+    </nav>`;
+  if (ready.length) html += section('Siap diserahkan', ready.length, '<a href="#/pesanan" data-action="orders-tab" data-tab="siap">Lihat</a>', `<div class="list">${ready.slice(0, 5).map(orderRow).join('')}</div>`);
+  if (waiting.length) html += section('Pesanan belum dibelanjakan', waiting.length, '<a href="#/pesanan" data-action="orders-tab" data-tab="menunggu">Lihat</a>', `<div class="list">${waiting.slice(0, 5).map(orderRow).join('')}</div>`);
+  html += section('Stok menipis', low.length || '', low.length ? '<a href="#/barang?low=1">Lihat semua</a>' : '',
+    low.length ? `<div class="list">${low.slice(0, 5).map(itemRow).join('')}</div><button class="link-btn" data-action="autofill-go">Masukkan ke daftar belanja</button>` : '<p class="muted" style="margin:0">Semua stok aman.</p>');
   if (debts.length) {
-    html += `<section class="card"><div class="card-head"><h3>💰 Belum lunas (${debts.length})</h3><a href="#/piutang">Lihat</a></div>
-      <p class="big-num">${rp(debtTotal)}</p></section>`;
+    html += `<a class="card" href="#/piutang" style="display:block;color:inherit"><div class="card-head"><h3>Belum lunas <span class="muted">${debts.length} nota</span></h3>${ic('chev', 'sm chev')}</div><p class="big-num">${rp(debtTotal)}</p></a>`;
   }
-  html += `<button class="btn block wa" data-action="send-report">📤 Kirim laporan hari ini via WhatsApp</button>`;
-  return { title: name, tab: 'home', html };
+  return { title: name, tab: 'home', html, headAction: headBtn('share', 'send-report', 'Kirim laporan hari ini via WhatsApp') };
 }
 
 function itemRow(it) {
@@ -273,15 +325,17 @@ function itemRow(it) {
     <div class="row-side">${stockBadge(it)}<div class="row-price">${rp(it.sellPrice)}</div></div></a>`;
 }
 
+const ORDER_LABEL = { menunggu: 'Belum dibelanjakan', siap: 'Siap diserahkan', selesai: 'Selesai', batal: 'Batal' };
+const clipMark = rec => (rec.proofs || []).length ? `<span class="clip" title="Ada bukti transfer">${ic('clip', 'sm')}</span>` : '';
+
 function orderRow(o) {
   const st = Store.orderState(o);
-  const label = { menunggu: '⏳ Belum dibelanjakan', siap: '📦 Siap diserahkan', selesai: '✅ Selesai', batal: '✖ Batal' }[st];
   const rest = o.total - o.paid;
   return `<a class="row" href="#/pesanan/${o.id}">
-    <div class="row-main"><div class="row-title">${esc(o.customer || 'Tanpa nama')} <span class="muted">· ${esc(o.no)}</span>${(o.proofs || []).length ? ' <span title="Ada bukti transfer">📎</span>' : ''}</div>
+    <div class="row-main"><div class="row-title">${esc(o.customer || 'Tanpa nama')} <span class="tag">${esc(o.no)}</span>${clipMark(o)}</div>
     <div class="row-sub">${esc(o.lines.map(l => fmtNum(l.qty) + ' ' + l.unit + ' ' + l.name).join(', '))}</div>
-    <div class="row-sub">${o.city ? '📍 ' + esc(o.city) + ' · ' : ''}${fmtDate(o.date)}${o.dueDate ? ' · janji ' + fmtDate(o.dueDate) : ''}</div></div>
-    <div class="row-side"><span class="pill ${st}">${label}</span><div class="row-price">${rp(o.total)}</div>
+    <div class="row-sub">${o.city ? esc(o.city) + ' · ' : ''}${fmtDate(o.date)}${o.dueDate ? ' · janji ' + fmtDate(o.dueDate) : ''}</div></div>
+    <div class="row-side"><span class="pill ${st}">${ORDER_LABEL[st]}</span><div class="row-price">${rp(o.total)}</div>
     ${st !== 'batal' ? (rest > 0 ? `<div class="small warn-text">sisa ${rp(rest)}</div>` : '<div class="small ok-text">lunas</div>') : ''}</div></a>`;
 }
 
@@ -294,27 +348,27 @@ function viewItems(_, params) {
   const cats = Store.data.categories.filter(c => Store.data.items.some(i => i.category === c));
   const html = `
     <div class="sticky-tools">
-      <input type="search" id="itemSearch" class="search" placeholder="🔍 Cari barang…" value="${esc(ui.itemsQuery)}" autocomplete="off">
+      <div class="search-wrap">${ic('search')}<input type="search" id="itemSearch" class="search" placeholder="Cari barang" value="${esc(ui.itemsQuery)}" autocomplete="off"></div>
       <div class="chips">
         <button class="chip ${!ui.itemsCat && !ui.itemsLow ? 'on' : ''}" data-action="items-cat" data-cat="">Semua</button>
-        <button class="chip ${ui.itemsLow ? 'on' : ''}" data-action="items-low">⚠️ Menipis</button>
+        <button class="chip ${ui.itemsLow ? 'on' : ''}" data-action="items-low">Menipis</button>
         ${cats.map(c => `<button class="chip ${ui.itemsCat === c ? 'on' : ''}" data-action="items-cat" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
       </div>
       <div class="toolbar">
-        <span id="itemCount" class="muted"></span>
+        <span id="itemCount" class="muted small"></span>
         <select id="itemSort" aria-label="Urutkan">
-          <option value="name">Urut: Nama A–Z</option>
-          <option value="stock">Urut: Stok paling sedikit</option>
-          <option value="price">Urut: Harga termahal</option>
-          <option value="recent">Urut: Terakhir diubah</option>
+          <option value="name">Nama A–Z</option>
+          <option value="stock">Stok paling sedikit</option>
+          <option value="price">Harga termahal</option>
+          <option value="recent">Terakhir diubah</option>
         </select>
       </div>
     </div>
-    <div id="itemList" class="list"></div>
-    <a class="fab" href="#/barang/baru" aria-label="Tambah barang">＋</a>`;
+    <div id="itemList" class="list boxed"></div>
+    <a class="fab" href="#/barang/baru" aria-label="Tambah barang">${ic('plus')}</a>`;
   return {
-    title: 'Daftar Barang', tab: 'items', html,
-    headAction: `<button class="icon-btn" data-action="items-menu" aria-label="Menu barang">⋮</button>`,
+    title: 'Barang', tab: 'items', html,
+    headAction: headBtn('more', 'items-menu', 'Menu barang'),
     mount(root) {
       $('#itemSort').value = ui.itemsSort;
       const s = $('#itemSearch');
@@ -348,60 +402,64 @@ function filterItems() {
 function renderItemList() {
   const list = filterItems();
   $('#itemCount').textContent = list.length + ' barang';
+  $('#itemList').classList.toggle('boxed', list.length > 0);
   $('#itemList').innerHTML = list.length
     ? list.map(itemRow).join('')
-    : (Store.data.items.length ? emptyState('🔍', 'Barang tidak ditemukan.') : emptyState('📦', 'Belum ada barang.', '<a class="btn primary" href="#/barang/baru">Tambah barang</a>'));
+    : (Store.data.items.length ? emptyState('search', 'Barang tidak ditemukan.') : emptyState('box', 'Belum ada barang.', '<a class="btn primary" href="#/barang/baru">Tambah barang</a>'));
 }
 
 actions['items-cat'] = el => { ui.itemsCat = el.dataset.cat; ui.itemsLow = false; refresh(); };
 actions['items-low'] = () => { ui.itemsLow = !ui.itemsLow; ui.itemsCat = ''; refresh(); };
-actions['items-menu'] = () => {
-  openModal('Menu Barang', `<div class="stack">
-    <a class="btn big" href="#/cek-stok">📋 Cek / hitung ulang stok</a>
-    <button class="btn big" data-action="import-csv">📄 Impor barang dari Excel (CSV)</button>
-    <button class="btn big" data-action="export-csv">⬇️ Unduh daftar barang (CSV/Excel)</button>
-    <button class="btn big" data-action="print-items">🖨️ Cetak daftar stok</button>
-  </div>`);
-};
+actions['items-menu'] = () => openSheet('Barang', [
+  { href: '#/cek-stok', icon: 'listCheck', label: 'Cek / hitung ulang stok' },
+  { action: 'import-csv', icon: 'upload', label: 'Impor dari Excel (CSV)' },
+  { action: 'export-csv', icon: 'download', label: 'Unduh daftar barang (CSV)' },
+  { action: 'print-items', icon: 'printer', label: 'Cetak daftar stok' }
+]);
 
 function viewItemDetail([id]) {
   const it = Store.item(id);
   if (!it) { go('/barang'); return null; }
   const margin = it.sellPrice - it.buyPrice;
+  const low = Store.isLow(it);
   const moves = Store.data.moves.filter(m => m.itemId === id).slice(-30).reverse();
   const html = `
     <div class="card">
-      <div class="detail-head">
-        <div><h2>${esc(it.name)}</h2><p class="muted">${esc(it.category)}${it.location ? ' · 📍 ' + esc(it.location) : ''}</p></div>
-      </div>
-      <div class="big-stock ${Store.isLow(it) ? 'low' : ''}">
-        <span class="muted">Stok sekarang</span>
+      <h2>${esc(it.name)}</h2>
+      <p class="muted small" style="margin:4px 0 0">${esc(it.category)}${it.location ? ' · ' + esc(it.location) : ''}</p>
+      <div class="big-stock ${low ? 'low' : ''}">
+        <span class="muted small">Stok sekarang</span>
         <strong>${fmtNum(it.stock)} <small>${esc(it.unit)}</small></strong>
-        ${Store.isLow(it) ? `<span class="warn-text">⚠️ Menipis (minimum ${fmtNum(it.minStock)})</span>` : it.minStock ? `<span class="muted small">Minimum ${fmtNum(it.minStock)}</span>` : ''}
+        ${low ? `<span class="warn-text small inline-icon">${ic('alert', 'sm')}Menipis · minimum ${fmtNum(it.minStock)}</span>` : it.minStock ? `<span class="muted small">Minimum ${fmtNum(it.minStock)}</span>` : ''}
       </div>
       <div class="btn-row">
-        <button class="btn primary" data-action="stock-in" data-id="${it.id}">➕ Stok masuk</button>
-        <button class="btn" data-action="stock-out" data-id="${it.id}">➖ Keluar / koreksi</button>
+        <button class="btn primary" data-action="stock-in" data-id="${it.id}">Stok masuk</button>
+        <button class="btn" data-action="stock-out" data-id="${it.id}">Kurangi</button>
       </div>
+    </div>
+    <div class="card">
       <dl class="info">
         <dt>Harga jual</dt><dd><b>${rp(it.sellPrice)}</b> / ${esc(it.unit)}</dd>
-        <dt>Harga beli (modal)</dt><dd>${rp(it.buyPrice)}</dd>
-        <dt>Untung per ${esc(it.unit)}</dt><dd class="${margin < 0 ? 'warn-text' : ''}">${rp(margin)}${it.buyPrice ? ` (${Math.round(margin / it.buyPrice * 100)}%)` : ''}</dd>
-        <dt>Nilai stok (modal)</dt><dd>${rp(Math.max(0, it.stock) * it.buyPrice)}</dd>
+        <dt>Harga beli</dt><dd>${rp(it.buyPrice)}</dd>
+        <dt>Untung</dt><dd class="${margin < 0 ? 'danger-text' : ''}">${rp(margin)}${it.buyPrice ? ` (${Math.round(margin / it.buyPrice * 100)}%)` : ''}</dd>
+        <dt>Nilai stok</dt><dd>${rp(Math.max(0, it.stock) * it.buyPrice)}</dd>
         ${it.supplier ? `<dt>Supplier</dt><dd>${esc(it.supplier)}</dd>` : ''}
         ${it.note ? `<dt>Catatan</dt><dd>${esc(it.note)}</dd>` : ''}
       </dl>
-      <div class="btn-row">
-        <a class="btn" href="#/barang/${it.id}/edit">✏️ Ubah data</a>
-        <button class="btn" data-action="add-to-shop" data-id="${it.id}">🛒 Ke daftar belanja</button>
-      </div>
     </div>
     <section class="card"><h3>Riwayat stok</h3>
-      ${moves.length ? moves.map(moveRow).join('') : '<p class="muted">Belum ada riwayat.</p>'}
-    </section>
-    <button class="btn danger-ghost block" data-action="delete-item" data-id="${it.id}">🗑️ Hapus barang ini</button>`;
-  return { title: 'Detail Barang', back: '/barang', tab: 'items', html };
+      ${moves.length ? `<div class="list">${moves.map(moveRow).join('')}</div>` : '<p class="muted" style="margin:0">Belum ada riwayat.</p>'}
+    </section>`;
+  return {
+    title: 'Detail barang', back: '/barang', tab: 'items', html,
+    headAction: headBtn('edit', 'item-edit', 'Ubah data barang', { id: it.id }) + headBtn('more', 'item-more', 'Menu', { id: it.id })
+  };
 }
+actions['item-edit'] = el => go('/barang/' + el.dataset.id + '/edit');
+actions['item-more'] = el => openSheet('Barang', [
+  { action: 'add-to-shop', icon: 'cart', label: 'Tambah ke daftar belanja', data: { id: el.dataset.id } },
+  { action: 'delete-item', icon: 'trash', label: 'Hapus barang', danger: true, data: { id: el.dataset.id } }
+]);
 
 function moveRow(m) {
   const label = { masuk: 'Masuk', keluar: 'Keluar', koreksi: 'Koreksi' }[m.type] || m.type;
@@ -434,7 +492,7 @@ actions['stock-in'] = el => {
 
 actions['stock-out'] = el => {
   const it = Store.item(el.dataset.id);
-  openModal('Kurangi / koreksi: ' + it.name, `<form id="mForm" class="form">
+  openModal('Kurangi stok: ' + it.name, `<form id="mForm" class="form">
       <div class="seg">
         <label><input type="radio" name="mode" value="out" checked> Kurangi stok</label>
         <label><input type="radio" name="mode" value="set"> Atur stok jadi</label>
@@ -487,7 +545,7 @@ function viewItemForm([id]) {
   const html = `<form id="itemForm" class="form card">
     <label>Nama barang *<input name="name" required value="${esc(v.name)}" placeholder="mis. Semen Gresik 40 kg" autocomplete="off"></label>
     <label>Kategori
-      <select name="category">${categoryOptions(v.category)}<option value="__new">➕ Kategori baru…</option></select></label>
+      <select name="category">${categoryOptions(v.category)}<option value="__new">+ Kategori baru…</option></select></label>
     <div class="grid2">
       <label>Satuan<input name="unit" list="unitList" value="${esc(v.unit)}" autocomplete="off" placeholder="pcs, sak, kg…"><small class="muted">Dijual per bungkus? Tulis mis. <b>5pcs</b>, nanti jadi "pak isi 5 pcs"</small></label>
       ${it ? `<label>Stok<input value="${fmtNum(it.stock)}" disabled><small class="muted">Ubah lewat tombol stok</small></label>`
@@ -506,11 +564,11 @@ function viewItemForm([id]) {
     <datalist id="unitList">${units.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
     <datalist id="locList">${locs.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
     <datalist id="supList">${sups.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
-    <button class="btn primary big block">💾 Simpan barang</button>
-    ${!it ? '<button type="button" class="btn block" data-action="save-item-next">Simpan & tambah lagi</button>' : ''}
+    <button class="btn primary big block">Simpan barang</button>
+    ${!it ? '<button type="button" class="link-btn" data-action="save-item-next">Simpan & tambah barang lain</button>' : ''}
   </form>`;
   return {
-    title: it ? 'Ubah Barang' : 'Tambah Barang', back: it ? '/barang/' + it.id : '/barang', tab: 'items', html,
+    title: it ? 'Ubah barang' : 'Tambah barang', back: it ? '/barang/' + it.id : '/barang', tab: 'items', html,
     mount() {
       const f = $('#itemForm');
       f.category.addEventListener('change', () => {
@@ -518,7 +576,7 @@ function viewItemForm([id]) {
         const name = (prompt('Nama kategori baru:') || '').trim();
         if (name) {
           if (!Store.data.categories.includes(name)) Store.data.categories.push(name);
-          f.category.innerHTML = categoryOptions(name) + '<option value="__new">➕ Kategori baru…</option>';
+          f.category.innerHTML = categoryOptions(name) + '<option value="__new">+ Kategori baru…</option>';
         } else f.category.value = v.category;
       });
       f.addEventListener('submit', e => { e.preventDefault(); saveItemForm(it, false); });
@@ -549,9 +607,9 @@ actions['save-item-next'] = () => saveItemForm(null, true);
 /* ================= Pemilih barang (dipakai di Jual, Pesanan, Belanja) ================= */
 function itemPicker(onPick, opts = {}) {
   openModal(opts.title || 'Pilih barang', `
-    <input type="search" id="pickSearch" class="search" placeholder="🔍 Ketik nama barang…" autocomplete="off">
+    <div class="search-wrap">${ic('search')}<input type="search" id="pickSearch" class="search" placeholder="Ketik nama barang" autocomplete="off"></div>
     <div id="pickList" class="list pick-list"></div>
-    ${opts.allowCustom ? `<button class="btn block" id="pickCustom">✍️ Barang di luar daftar / ongkos</button>` : ''}`, m => {
+    ${opts.allowCustom ? `<button class="link-btn" id="pickCustom">${ic('plus', 'sm')}Barang di luar daftar / ongkos</button>` : ''}`, m => {
     const inp = $('#pickSearch', m);
     const draw = () => {
       const words = inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -587,8 +645,8 @@ function itemPicker(onPick, opts = {}) {
 function viewSell() {
   const html = `<div id="cartBox"></div>`;
   return {
-    title: 'Jual Barang', tab: 'sell', html,
-    headAction: ui.cart.lines.length ? `<button class="icon-btn" data-action="cart-clear" aria-label="Kosongkan">🗑️</button>` : '',
+    title: 'Jual', tab: 'sell', html,
+    headAction: ui.cart.lines.length ? headBtn('trash', 'cart-clear', 'Kosongkan penjualan') : '',
     mount() { renderCart(); }
   };
 }
@@ -606,19 +664,19 @@ function renderCart() {
   const box = $('#cartBox');
   if (!box) return;
   box.innerHTML = `
-    <button class="btn primary big block" data-action="cart-add">➕ Tambah barang</button>
+    <div class="search-wrap" style="margin-bottom:14px">${ic('search')}<button class="search" data-action="cart-add">Cari & tambah barang</button></div>
     ${c.lines.length ? `<div class="card cart">${c.lines.map((l, i) => {
       const it = l.itemId ? Store.item(l.itemId) : null;
       const over = it && l.qty > it.stock;
       return `<div class="cart-line">
         <div class="cart-name">${l.itemId ? `<b>${esc(l.name)}</b>` : `<input class="inline" data-line="${i}" data-f="name" value="${esc(l.name)}">`}
           ${it ? `<span class="muted small">stok ${fmtNum(it.stock)} ${esc(it.unit)}</span>` : ''}
-          ${over ? `<span class="warn-text small">⚠️ melebihi stok</span>` : ''}</div>
-        <button class="icon-btn" data-action="cart-del" data-line="${i}" aria-label="Hapus">✕</button>
+          ${over ? `<span class="warn-text small">Melebihi stok</span>` : ''}</div>
+        <button class="icon-btn" data-action="cart-del" data-line="${i}" aria-label="Hapus">${ic('x', 'sm')}</button>
         <div class="cart-inputs">
-          <div class="stepper"><button data-action="cart-step" data-line="${i}" data-d="-1" aria-label="Kurangi">−</button>
+          <div class="stepper"><button data-action="cart-step" data-line="${i}" data-d="-1" aria-label="Kurangi">${ic('minus', 'sm')}</button>
             <input data-line="${i}" data-f="qty" inputmode="decimal" value="${fmtNum(l.qty)}" aria-label="Jumlah">
-            <button data-action="cart-step" data-line="${i}" data-d="1" aria-label="Tambah">+</button></div>
+            <button data-action="cart-step" data-line="${i}" data-d="1" aria-label="Tambah">${ic('plus', 'sm')}</button></div>
           <span class="muted">${esc(l.unit || '')} ×</span>
           <input class="money price" data-line="${i}" data-f="price" inputmode="numeric" value="${moneyStr(l.price)}" aria-label="Harga">
         </div>
@@ -635,16 +693,16 @@ function renderCart() {
       </div>
       <label>No. HP / WA pembeli<input name="phone" type="tel" value="${esc(c.phone)}" placeholder="opsional, untuk kirim nota"></label>
       <div class="seg">
-        <label><input type="radio" name="pay" value="full" ${c.payFull ? 'checked' : ''}> ✅ Lunas</label>
-        <label><input type="radio" name="pay" value="part" ${!c.payFull ? 'checked' : ''}> 🕒 Belum lunas / DP</label>
+        <label><input type="radio" name="pay" value="full" ${c.payFull ? 'checked' : ''}> Lunas</label>
+        <label><input type="radio" name="pay" value="part" ${!c.payFull ? 'checked' : ''}> Belum lunas / DP</label>
       </div>
       <label id="paidWrap" ${c.payFull ? 'hidden' : ''}>Sudah dibayar<input name="paid" class="money" inputmode="numeric" value="${moneyStr(c.paid)}" placeholder="0"></label>
       <div class="field-label">Bukti transfer <span class="muted small">(opsional)</span></div>
       ${proofBox('cart')}
       <label>Catatan<input name="note" value="${esc(c.note)}" placeholder="opsional"></label>
       <datalist id="cityList">${knownCities().map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-      <button class="btn primary big block">💾 Simpan & buat nota</button>
-    </form>` : emptyState('🧾', 'Belum ada barang. Tekan <b>Tambah barang</b> untuk mulai mencatat penjualan.')}`;
+      <button class="btn primary big block">Simpan & buat nota</button>
+    </form>` : emptyState('receipt', 'Cari barang di atas untuk mulai mencatat penjualan.')}`;
 
   box.querySelectorAll('[data-line][data-f]').forEach(inp => {
     inp.addEventListener('input', () => {
@@ -770,7 +828,7 @@ function viewReceipt([id]) {
   const st = Store.data.settings;
   const rest = s.total - s.paid;
   const html = `
-    ${s.voided ? '<div class="banner danger">✖ Penjualan ini sudah DIBATALKAN. Stok sudah dikembalikan.</div>' : ''}
+    ${s.voided ? `<div class="notice danger">${ic('x')}<span>Penjualan ini sudah dibatalkan. Stok sudah dikembalikan.</span></div>` : ''}
     <div class="receipt card" id="receipt">
       <div class="r-head"><b>${esc(st.storeName)}</b>${st.storeAddress ? `<div>${esc(st.storeAddress)}</div>` : ''}${st.storePhone ? `<div>Telp/WA: ${esc(st.storePhone)}</div>` : ''}</div>
       <div class="r-meta"><span>Nota ${esc(s.no)}</span><span>${fmtDateTime(s.date)}</span></div>
@@ -781,21 +839,26 @@ function viewReceipt([id]) {
       <div class="r-line r-total"><span>TOTAL</span><span>${rp(s.total)}</span></div>
       ${rest > 0 ? `<div class="r-line"><span>Dibayar</span><span>${rp(s.paid)}</span></div><div class="r-line r-total warn-text"><span>SISA</span><span>${rp(rest)}</span></div>` : '<div class="r-paid">LUNAS</div>'}
       ${s.note ? `<div class="r-note">Catatan: ${esc(s.note)}</div>` : ''}
-      <div class="r-foot">Terima kasih 🙏</div>
+      <div class="r-foot">Terima kasih</div>
     </div>
-    <div class="stack no-print">
-      <button class="btn wa big block" data-action="receipt-wa" data-id="${s.id}">📤 Kirim nota via WhatsApp</button>
-      <button class="btn block" data-action="print">🖨️ Cetak nota</button>
-      <div class="card"><h3>📎 Bukti transfer</h3>${proofBox('sale:' + s.id)}</div>
-      ${rest > 0 && !s.voided ? `<button class="btn primary block" data-action="pay-sale" data-id="${s.id}">💰 Catat pembayaran (sisa ${rp(rest)})</button>` : ''}
-      ${s.payments.length > 1 ? `<div class="card"><h3>Riwayat pembayaran</h3>${s.payments.map(p => `<div class="r-line"><span>${fmtDateTime(p.date)}</span><span>${rp(p.amount)}</span></div>`).join('')}</div>` : ''}
-      <a class="btn block" href="#/jual">🧾 Penjualan baru</a>
-      ${!s.voided ? `<button class="btn danger-ghost block" data-action="void-sale" data-id="${s.id}">✖ Batalkan penjualan ini</button>` : ''}
+    <div class="no-print">
+      <button class="btn primary big block" data-action="receipt-wa" data-id="${s.id}">Kirim nota via WhatsApp</button>
+      ${rest > 0 && !s.voided ? `<button class="btn block" data-action="pay-sale" data-id="${s.id}">Catat pembayaran · sisa ${rp(rest)}</button>` : ''}
+      <section class="card"><h3>Bukti transfer</h3>${proofBox('sale:' + s.id)}</section>
+      ${s.payments.length > 1 ? `<section class="card"><h3>Riwayat pembayaran</h3>${s.payments.map(p => `<div class="r-line"><span>${fmtDateTime(p.date)}</span><span>${rp(p.amount)}</span></div>`).join('')}</section>` : ''}
     </div>`;
-  return { title: 'Nota ' + s.no, back: '/riwayat', tab: 'sell', html };
+  return { title: 'Nota ' + s.no, back: '/riwayat', tab: 'sell', html, headAction: headBtn('more', 'sale-more', 'Menu nota', { id: s.id }) };
 }
+actions['sale-more'] = el => {
+  const s = Store.sale(el.dataset.id);
+  openSheet('Nota ' + s.no, [
+    { action: 'print', icon: 'printer', label: 'Cetak nota' },
+    s.orderId ? { href: '#/pesanan/' + s.orderId, icon: 'clipboard', label: 'Lihat pesanan' } : null,
+    !s.voided ? { action: 'void-sale', icon: 'x', label: 'Batalkan penjualan', danger: true, data: { id: s.id } } : null
+  ]);
+};
 
-actions['print'] = () => window.print();
+actions['print'] = () => { closeModal(); setTimeout(() => window.print(), 50); };
 actions['receipt-wa'] = el => { const s = Store.sale(el.dataset.id); openWA(s.phone, receiptText(s)); };
 actions['pay-sale'] = el => {
   const s = Store.sale(el.dataset.id);
@@ -826,17 +889,16 @@ actions['void-sale'] = el => {
 
 /* ================= Pesanan pelanggan ================= */
 function viewOrders() {
-  const tabs = [['menunggu', '⏳ Belum dibelanjakan'], ['siap', '📦 Siap diserahkan'], ['selesai', '✅ Selesai'], ['batal', '✖ Batal']];
+  const tabs = [['menunggu', 'Belum dibelanjakan'], ['siap', 'Siap diserahkan'], ['selesai', 'Selesai'], ['batal', 'Batal']];
   const all = Store.data.orders.slice().reverse();
   const counts = {};
   all.forEach(o => { const s = Store.orderState(o); counts[s] = (counts[s] || 0) + 1; });
   const list = all.filter(o => Store.orderState(o) === ui.ordersTab);
   const html = `
-    <p class="muted small">Catat barang yang dipesan (dan sudah dibayar) pelanggan. Barang yang perlu dibeli otomatis masuk ke <a href="#/belanja">Daftar Belanja</a>.</p>
-    <div class="chips">${tabs.map(([k, l]) => `<button class="chip ${ui.ordersTab === k ? 'on' : ''}" data-action="orders-tab-switch" data-tab="${k}">${l}${counts[k] ? ` (${counts[k]})` : ''}</button>`).join('')}</div>
-    <div class="list">${list.length ? list.map(orderRow).join('') : emptyState('📝', 'Tidak ada pesanan di sini.')}</div>
-    <a class="fab" href="#/pesanan/baru" aria-label="Pesanan baru">＋</a>`;
-  return { title: 'Pesanan Pelanggan', tab: 'orders', html };
+    <div class="chips" style="padding-top:0">${tabs.map(([k, l]) => `<button class="chip ${ui.ordersTab === k ? 'on' : ''}" data-action="orders-tab-switch" data-tab="${k}">${l}${counts[k] ? ` · ${counts[k]}` : ''}</button>`).join('')}</div>
+    ${list.length ? `<div class="list boxed" style="margin-top:8px">${list.map(orderRow).join('')}</div>` : emptyState('clipboard', ui.ordersTab === 'menunggu' ? 'Belum ada pesanan. Barang pesanan yang perlu dibeli otomatis masuk ke daftar belanja.' : 'Tidak ada pesanan di sini.')}
+    <a class="fab" href="#/pesanan/baru" aria-label="Pesanan baru">${ic('plus')}</a>`;
+  return { title: 'Pesanan', tab: 'orders', html };
 }
 actions['orders-tab-switch'] = el => { ui.ordersTab = el.dataset.tab; refresh(); };
 
@@ -849,7 +911,7 @@ function viewOrderForm([id], _p, path) {
   }
   const html = `<div id="orderBox"></div>`;
   return {
-    title: o ? 'Ubah Pesanan ' + o.no : 'Pesanan Baru', back: o ? '/pesanan/' + o.id : '/pesanan', tab: 'orders', html,
+    title: o ? 'Ubah pesanan ' + o.no : 'Pesanan baru', back: o ? '/pesanan/' + o.id : '/pesanan', tab: 'orders', html,
     mount() { renderOrderForm(o); }
   };
 }
@@ -872,17 +934,17 @@ function renderOrderForm(o) {
         const it = l.itemId ? Store.item(l.itemId) : null;
         return `<div class="cart-line">
           <div class="cart-name">${it ? `<b>${esc(l.name)}</b> <span class="muted small">stok ${fmtNum(it.stock)}</span>` : `<input class="inline" data-oline="${i}" data-f="name" value="${esc(l.name)}" placeholder="Nama barang">`}</div>
-          <button type="button" class="icon-btn" data-action="oline-del" data-line="${i}" aria-label="Hapus">✕</button>
+          <button type="button" class="icon-btn" data-action="oline-del" data-line="${i}" aria-label="Hapus">${ic('x', 'sm')}</button>
           <div class="cart-inputs">
             <input class="qty-in" data-oline="${i}" data-f="qty" inputmode="decimal" value="${fmtNum(l.qty)}" aria-label="Jumlah">
             ${it ? `<span class="muted">${esc(l.unit)} ×</span>` : `<input class="unit-in" data-oline="${i}" data-f="unit" value="${esc(l.unit)}" placeholder="satuan">`}
             <input class="money price" data-oline="${i}" data-f="price" inputmode="numeric" value="${moneyStr(l.price)}" placeholder="harga">
           </div>
           <label class="check ${l.bought ? 'done' : ''}"><input type="checkbox" data-oline="${i}" data-f="needBuy" ${l.needBuy ? 'checked' : ''} ${l.bought ? 'disabled' : ''}>
-            ${l.bought ? '✅ Sudah dibelanjakan' : 'Perlu dibelanjakan (masuk daftar belanja)'}</label>
+            ${l.bought ? 'Sudah dibelanjakan' : 'Perlu dibelanjakan (masuk daftar belanja)'}</label>
         </div>`;
       }).join('') || '<p class="muted">Belum ada barang.</p>'}
-      <button type="button" class="btn block" data-action="oline-add">➕ Tambah barang</button>
+      <button type="button" class="btn outline block" data-action="oline-add">Tambah barang</button>
       <div class="total-row grand"><span>TOTAL</span><span id="oTotal">${rp(total)}</span></div>
       <label>Sudah dibayar<div class="input-btn"><input name="paid" class="money" inputmode="numeric" value="${moneyStr(d.paid)}" placeholder="0">
         <button type="button" class="btn small" data-action="order-paid-full">Lunas</button></div></label>
@@ -891,7 +953,7 @@ function renderOrderForm(o) {
       <label>Catatan<textarea name="note" rows="2">${esc(d.note)}</textarea></label>
     </div>
     <datalist id="cityList">${knownCities().map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-    <button class="btn primary big block">💾 Simpan pesanan</button>
+    <button class="btn primary big block">Simpan pesanan</button>
   </form>`;
   const f = $('#orderForm');
   hydratePhotos(f);
@@ -947,40 +1009,46 @@ function viewOrderDetail([id]) {
   if (!o) { go('/pesanan'); return null; }
   const st = Store.orderState(o);
   const rest = o.total - o.paid;
-  const label = { menunggu: '⏳ Belum dibelanjakan', siap: '📦 Siap diserahkan', selesai: '✅ Selesai', batal: '✖ Batal' }[st];
   const html = `
     <div class="card">
-      <div class="detail-head"><div><h2>${esc(o.customer)}</h2><p class="muted">${esc(o.no)} · dipesan ${fmtDate(o.date)}</p></div><span class="pill ${st}">${label}</span></div>
-      <dl class="info">
+      <div class="detail-head"><div><h2>${esc(o.customer)}</h2><p class="muted small">${esc(o.no)} · dipesan ${fmtDate(o.date)}</p></div><span class="pill ${st}">${ORDER_LABEL[st]}</span></div>
+      ${o.phone || o.city || o.dueDate || o.note ? `<dl class="info" style="margin-top:12px">
         ${o.phone ? `<dt>No. HP</dt><dd><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></dd>` : ''}
         ${o.city ? `<dt>Kota / alamat</dt><dd>${esc(o.city)}</dd>` : ''}
         ${o.dueDate ? `<dt>Dijanjikan</dt><dd>${fmtDate(o.dueDate)}</dd>` : ''}
         ${o.note ? `<dt>Catatan</dt><dd>${esc(o.note)}</dd>` : ''}
-      </dl>
+      </dl>` : ''}
     </div>
     <div class="card">
       <h3>Barang</h3>
-      ${o.lines.map(l => `<div class="row static"><div class="row-main"><div class="row-title">${esc(l.name)}</div>
+      <div class="list">${o.lines.map(l => `<div class="row static"><div class="row-main"><div class="row-title">${esc(l.name)}</div>
         <div class="row-sub">${fmtNum(l.qty)} ${esc(l.unit)} × ${rp(l.price)}</div></div>
         <div class="row-side"><div class="row-price">${rp(l.qty * l.price)}</div>
-        <div class="small">${!l.needBuy ? '<span class="muted">dari stok</span>' : l.bought ? '<span class="ok-text">✅ sudah dibeli</span>' : '<span class="warn-text">⏳ belum dibeli</span>'}</div></div></div>`).join('')}
-      <div class="total-row grand"><span>TOTAL</span><span>${rp(o.total)}</span></div>
+        <div class="small">${!l.needBuy ? '<span class="muted">dari stok</span>' : l.bought ? '<span class="ok-text">sudah dibeli</span>' : '<span class="warn-text">belum dibeli</span>'}</div></div></div>`).join('')}</div>
+      <div class="total-row grand"><span>Total</span><span>${rp(o.total)}</span></div>
       <div class="total-row"><span>Sudah dibayar</span><span>${rp(o.paid)}</span></div>
-      ${rest > 0 ? `<div class="total-row warn-text"><span>Sisa</span><span>${rp(rest)}</span></div>` : '<div class="total-row ok-text"><span>Status bayar</span><span>LUNAS</span></div>'}
+      ${rest > 0 ? `<div class="total-row warn-text"><span>Sisa</span><span>${rp(rest)}</span></div>` : '<div class="total-row ok-text"><span>Status bayar</span><span>Lunas</span></div>'}
     </div>
-    <div class="card"><h3>📎 Bukti transfer</h3>${proofBox('order:' + o.id)}</div>
-    <div class="stack">
-      ${st === 'menunggu' ? `<a class="btn big block" href="#/belanja">🛒 Lihat di daftar belanja</a>
-         <button class="btn block" data-action="order-bought" data-id="${o.id}">✅ Tandai semua sudah dibelanjakan</button>` : ''}
-      ${st === 'siap' || st === 'menunggu' ? `<button class="btn primary big block" data-action="order-deliver" data-id="${o.id}">📦 Serahkan ke pelanggan</button>` : ''}
-      ${o.phone ? `<button class="btn wa block" data-action="order-wa" data-id="${o.id}">📤 Kirim info ke pelanggan via WA</button>` : ''}
-      ${o.saleId ? `<a class="btn block" href="#/nota/${o.saleId}">🧾 Lihat nota</a>` : ''}
-      ${o.status === 'aktif' ? `<a class="btn block" href="#/pesanan/${o.id}/edit">✏️ Ubah pesanan</a>
-         <button class="btn danger-ghost block" data-action="order-cancel" data-id="${o.id}">✖ Batalkan pesanan</button>` : ''}
-      ${o.status === 'batal' ? `<button class="btn danger-ghost block" data-action="order-delete" data-id="${o.id}">🗑️ Hapus pesanan</button>` : ''}
-    </div>`;
-  return { title: 'Pesanan ' + o.no, back: '/pesanan', tab: 'orders', html };
+    <section class="card"><h3>Bukti transfer</h3>${proofBox('order:' + o.id)}</section>
+    ${st === 'siap' || st === 'menunggu' ? `<button class="btn primary big block" data-action="order-deliver" data-id="${o.id}">Serahkan ke pelanggan</button>` : ''}
+    ${o.saleId ? `<a class="btn block" href="#/nota/${o.saleId}">Lihat nota</a>` : ''}`;
+  return {
+    title: 'Pesanan ' + o.no, back: '/pesanan', tab: 'orders', html,
+    headAction: (o.status === 'aktif' ? headBtn('edit', 'order-edit', 'Ubah pesanan', { id: o.id }) : '') + headBtn('more', 'order-more', 'Menu pesanan', { id: o.id })
+  };
 }
+actions['order-edit'] = el => go('/pesanan/' + el.dataset.id + '/edit');
+actions['order-more'] = el => {
+  const o = Store.order(el.dataset.id);
+  const st = Store.orderState(o);
+  openSheet('Pesanan ' + o.no, [
+    st === 'menunggu' ? { href: '#/belanja', icon: 'cart', label: 'Lihat di daftar belanja' } : null,
+    st === 'menunggu' ? { action: 'order-bought', icon: 'check', label: 'Tandai semua sudah dibelanjakan', data: { id: o.id } } : null,
+    o.phone ? { action: 'order-wa', icon: 'chat', label: 'Kirim info ke pelanggan (WA)', data: { id: o.id } } : null,
+    o.status === 'aktif' ? { action: 'order-cancel', icon: 'x', label: 'Batalkan pesanan', danger: true, data: { id: o.id } } : null,
+    o.status === 'batal' ? { action: 'order-delete', icon: 'trash', label: 'Hapus pesanan', danger: true, data: { id: o.id } } : null
+  ]);
+};
 
 actions['order-bought'] = el => {
   if (!confirm('Tandai semua barang pesanan ini sudah dibelanjakan? Barang yang ada di daftar barang akan ditambahkan ke stok.')) return;
@@ -995,8 +1063,8 @@ actions['order-deliver'] = el => {
   openModal('Serahkan pesanan ' + o.no, `<form id="mForm" class="form">
     <p>Barang akan dicatat sebagai <b>terjual</b> ke <b>${esc(o.customer)}</b> dan stok dikurangi.</p>
     ${pending.length ? `<label class="check"><input type="checkbox" name="markBought" checked> ${pending.length} barang belum ditandai dibelanjakan — tandai sudah dibelanjakan sekarang</label>` : ''}
-    ${rest > 0 ? `<label class="check"><input type="checkbox" name="payRest" checked> Sisa pembayaran ${rp(rest)} sudah diterima</label>` : '<p class="ok-text">✅ Sudah lunas</p>'}
-    <button class="btn primary big block">📦 Ya, serahkan</button></form>`, m => {
+    ${rest > 0 ? `<label class="check"><input type="checkbox" name="payRest" checked> Sisa pembayaran ${rp(rest)} sudah diterima</label>` : '<p class="ok-text">Sudah lunas</p>'}
+    <button class="btn primary big block" style="margin-top:14px">Ya, serahkan</button></form>`, m => {
     $('#mForm', m).addEventListener('submit', e => {
       e.preventDefault();
       const f = e.target;
@@ -1050,28 +1118,23 @@ function viewShopping() {
           <input class="money price" data-shop="${s.id}" data-f="price" inputmode="numeric" value="${moneyStr(s.price)}" placeholder="harga beli" aria-label="Harga beli">
         </div>
       </div>
-      ${s.orderId ? '' : `<button class="icon-btn" data-action="shop-del" data-id="${s.id}" aria-label="Hapus">✕</button>`}
+      ${s.orderId ? '' : `<button class="icon-btn" data-action="shop-del" data-id="${s.id}" aria-label="Hapus">${ic('x', 'sm')}</button>`}
     </div>`;
   const html = `<div id="shopBox">
-    <p class="muted small">Centang barang yang sudah dibeli. Setelah selesai belanja, tekan <b>Selesai belanja</b> — stok akan bertambah otomatis.</p>
-    <div class="btn-row">
-      <button class="btn" data-action="shop-autofill">⚡ Isi stok menipis${lowNotIn ? ` (${lowNotIn})` : ''}</button>
-      <button class="btn" data-action="shop-add">➕ Tambah</button>
+    <div class="chips" style="padding-top:0">
+      <button class="chip" data-action="shop-autofill">${ic('zap', 'sm')}Isi stok menipis${lowNotIn ? ` · ${lowNotIn}` : ''}</button>
+      <button class="chip" data-action="shop-add">${ic('plus', 'sm')}Tambah barang</button>
     </div>
-    ${forOrders.length ? `<section class="card"><h3>📝 Untuk pesanan pelanggan (${forOrders.length})</h3>${forOrders.map(rowHtml).join('')}</section>` : ''}
-    ${forStock.length ? `<section class="card"><h3>📦 Isi stok (${forStock.length})</h3>${forStock.map(rowHtml).join('')}</section>` : ''}
-    ${!list.length ? emptyState('🛒', 'Daftar belanja kosong.<br>Tekan <b>Isi stok menipis</b> untuk mengisi otomatis dari barang yang hampir habis.') : `
-    <div class="card">
-      <div class="total-row"><span>Perkiraan total belanja</span><span>${rp(est)}</span></div>
-      <div class="total-row grand"><span>Sudah dicentang (${checked.length})</span><span id="shopChecked">${rp(checkedTotal)}</span></div>
-    </div>
-    <div class="stack">
-      <button class="btn primary big block" data-action="shop-finish" ${checked.length ? '' : 'disabled'}>✅ Selesai belanja (${checked.length} barang)</button>
-      <button class="btn wa block" data-action="shop-share">📤 Kirim daftar belanja via WA</button>
-      <button class="btn block" data-action="print">🖨️ Cetak daftar belanja</button>
+    ${forOrders.length ? `<section class="card"><h3>Untuk pesanan pelanggan <span class="muted">(${forOrders.length})</span></h3>${forOrders.map(rowHtml).join('')}</section>` : ''}
+    ${forStock.length ? `<section class="card"><h3>Isi stok <span class="muted">(${forStock.length})</span></h3>${forStock.map(rowHtml).join('')}</section>` : ''}
+    ${!list.length ? emptyState('cart', 'Daftar belanja kosong.<br>Ketuk <b>Isi stok menipis</b> untuk mengisi otomatis dari barang yang hampir habis.') : `
+    <div class="bottom-bar">
+      <div class="bb-text">Dicentang ${checked.length} dari ${list.length}<b id="shopChecked">${rp(checkedTotal)}</b>perkiraan semua ${rp(est)}</div>
+      <button class="btn primary" data-action="shop-finish" ${checked.length ? '' : 'disabled'}>Selesai belanja</button>
     </div>`}</div>`;
   return {
-    title: 'Daftar Belanja', tab: 'more', back: '/lainnya', html,
+    title: 'Daftar belanja', tab: 'more', back: '/lainnya', html,
+    headAction: list.length ? headBtn('more', 'shop-more', 'Menu daftar belanja') : '',
     mount() {
       const root = $('#shopBox');
       root.addEventListener('input', e => {
@@ -1096,6 +1159,10 @@ function viewShopping() {
     }
   };
 }
+actions['shop-more'] = () => openSheet('Daftar belanja', [
+  { action: 'shop-share', icon: 'chat', label: 'Kirim daftar via WhatsApp' },
+  { action: 'print', icon: 'printer', label: 'Cetak daftar belanja' }
+]);
 
 actions['shop-autofill'] = () => {
   const n = Store.autoFillShopping();
@@ -1122,9 +1189,9 @@ actions['shop-finish'] = () => {
     <p><b>${checked.length} barang</b> akan ditambahkan ke stok.<br>Total belanja: <b>${rp(total)}</b></p>
     <label>Belanja di mana? (opsional)<input name="sup" list="supList2" placeholder="mis. Toko Sumber Jaya"></label>
     <datalist id="supList2">${sups.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-    ${checked.some(s => !s.price) ? `<p class="warn-text small">⚠️ ${checked.filter(s => !s.price).length} barang belum diisi harga belinya. Isi dulu agar laporan laba akurat.</p>` : ''}
+    ${checked.some(s => !s.price) ? `<p class="warn-text small">${checked.filter(s => !s.price).length} barang belum diisi harga belinya. Isi dulu agar laporan laba akurat.</p>` : ''}
     <p class="muted small">Harga beli barang akan diperbarui sesuai harga yang diisi.</p>
-    <button class="btn primary big block">✅ Simpan ke stok</button></form>`, m => {
+    <button class="btn primary big block">Simpan ke stok</button></form>`, m => {
     $('#mForm', m).addEventListener('submit', e => {
       e.preventDefault();
       const p = Store.finishShopping(e.target.sup.value);
@@ -1148,17 +1215,18 @@ function viewMore() {
   const d = Store.data;
   const debtN = Store.debts().length;
   const html = `<div class="menu">
-    <a class="menu-item" href="#/belanja"><span>🛒</span><div><b>Daftar Belanja</b><small>Belanja mingguan & barang pesanan</small></div>${d.shopping.length ? `<b class="count">${d.shopping.length}</b>` : ''}</a>
-    <a class="menu-item" href="#/laporan"><span>📊</span><div><b>Laporan</b><small>Omzet, laba, barang terlaris</small></div></a>
-    <a class="menu-item" href="#/piutang"><span>💰</span><div><b>Belum Lunas (Piutang)</b><small>Pembeli yang masih utang</small></div>${debtN ? `<b class="count">${debtN}</b>` : ''}</a>
-    <a class="menu-item" href="#/riwayat"><span>🕘</span><div><b>Riwayat</b><small>Penjualan, stok masuk/keluar, belanja</small></div></a>
-    <a class="menu-item" href="#/cek-stok"><span>📋</span><div><b>Cek Stok Mobil Box</b><small>Hitung ulang stok fisik</small></div></a>
-    <a class="menu-item" href="#/pengaturan"><span>⚙️</span><div><b>Pengaturan & Backup</b><small>Nama toko, backup, impor/ekspor Excel</small></div></a>
-  </div>`;
+      ${menuItem({ icon: 'cart', label: 'Daftar belanja', sub: 'Belanja mingguan & barang pesanan', href: '#/belanja', count: d.shopping.length })}
+      ${menuItem({ icon: 'chart', label: 'Laporan', sub: 'Omzet, laba, barang terlaris', href: '#/laporan' })}
+      ${menuItem({ icon: 'wallet', label: 'Belum lunas', sub: 'Pembeli yang masih utang', href: '#/piutang', count: debtN })}
+      ${menuItem({ icon: 'clock', label: 'Riwayat', sub: 'Penjualan, stok, belanja', href: '#/riwayat' })}
+      ${menuItem({ icon: 'listCheck', label: 'Cek stok mobil box', sub: 'Hitung ulang stok fisik', href: '#/cek-stok' })}
+    </div>
+    <div class="menu">
+      ${menuItem({ icon: 'sliders', label: 'Pengaturan & backup', sub: 'Nama toko, backup, Excel', href: '#/pengaturan' })}
+    </div>`;
   return { title: 'Lainnya', tab: 'more', html };
 }
 
-/* ================= Laporan ================= */
 function periodRange(p) {
   const t = startOfDay(new Date());
   switch (p) {
@@ -1197,23 +1265,23 @@ function viewReport() {
   const periods = [['today', 'Hari ini'], ['yesterday', 'Kemarin'], ['week', '7 hari'], ['month', 'Bulan ini'], ['lastmonth', 'Bulan lalu'], ['year', 'Tahun ini'], ['all', 'Semua']];
   const html = `
     <div class="chips">${periods.map(([k, l]) => `<button class="chip ${ui.reportPeriod === k ? 'on' : ''}" data-action="report-period" data-p="${k}">${l}</button>`).join('')}</div>
-    <h3 class="section-title">${esc(label)}</h3>
-    <div class="stats">
-      <div class="stat"><span class="stat-label">Omzet penjualan</span><span class="stat-value">${rp(sum.omzet)}</span><span class="stat-sub">${sum.count} transaksi</span></div>
-      <div class="stat"><span class="stat-label">Laba kotor</span><span class="stat-value">${rp(sum.laba)}</span><span class="stat-sub">modal ${rp(sum.hpp)}</span></div>
-      <div class="stat"><span class="stat-label">Uang diterima</span><span class="stat-value">${rp(sum.paid)}</span><span class="stat-sub">belum dibayar ${rp(sum.unpaid)}</span></div>
-      <div class="stat"><span class="stat-label">Belanja stok</span><span class="stat-value">${rp(spent)}</span><span class="stat-sub">${purchases.length} kali belanja</span></div>
+    <div class="section-label">${esc(label)}</div>
+    <div class="figs">
+      <div class="fig"><span class="fig-label">Omzet penjualan</span><span class="fig-value">${rp(sum.omzet)}</span><span class="fig-sub">${sum.count} transaksi</span></div>
+      <div class="fig"><span class="fig-label">Laba kotor</span><span class="fig-value">${rp(sum.laba)}</span><span class="fig-sub">modal ${rp(sum.hpp)}</span></div>
+      <div class="fig"><span class="fig-label">Uang diterima</span><span class="fig-value">${rp(sum.paid)}</span><span class="fig-sub">belum dibayar ${rp(sum.unpaid)}</span></div>
+      <div class="fig"><span class="fig-label">Belanja stok</span><span class="fig-value">${rp(spent)}</span><span class="fig-sub">${purchases.length} kali belanja</span></div>
     </div>
-    <section class="card"><h3>🏆 Barang terlaris</h3>
-      ${top.length ? top.map((e, i) => `<div class="row static"><div class="row-main"><div class="row-title">${i + 1}. ${esc(e.name)}</div>
+    <section class="card"><h3>Barang terlaris</h3>
+      ${top.length ? '<div class="list">' + top.map((e, i) => `<div class="row static"><div class="row-main"><div class="row-title">${i + 1}. ${esc(e.name)}</div>
         <div class="row-sub">terjual ${fmtNum(e.qty)} ${esc(e.unit || '')}</div></div>
-        <div class="row-side"><div class="row-price">${rp(e.omzet)}</div><div class="small muted">laba ${rp(e.laba)}</div></div></div>`).join('') : '<p class="muted">Belum ada penjualan.</p>'}
+        <div class="row-side"><div class="row-price">${rp(e.omzet)}</div><div class="small muted">laba ${rp(e.laba)}</div></div></div>`).join('') + '</div>' : '<p class="muted" style="margin:0">Belum ada penjualan.</p>'}
     </section>
-    <section class="card"><h3>📍 Penjualan per kota</h3>
+    <section class="card"><h3>Penjualan per kota</h3>
       ${cities.length ? `<table class="table"><thead><tr><th>Kota</th><th class="num">Transaksi</th><th class="num">Omzet</th></tr></thead><tbody>
       ${cities.map(e => `<tr><td>${esc(e.name)}</td><td class="num">${e.count}</td><td class="num">${rp(e.omzet)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Belum ada penjualan.</p>'}
     </section>
-    <section class="card"><h3>📦 Kondisi stok saat ini</h3>
+    <section class="card"><h3>Kondisi stok saat ini</h3>
       <dl class="info">
         <dt>Jumlah jenis barang</dt><dd>${Store.data.items.length}</dd>
         <dt>Nilai stok (harga modal)</dt><dd>${rp(Store.stockValue())}</dd>
@@ -1221,8 +1289,8 @@ function viewReport() {
         <dt>Total belum lunas</dt><dd>${rp(Store.debts().reduce((a, s) => a + s.total - s.paid, 0))}</dd>
       </dl>
     </section>
-    <button class="btn wa block" data-action="send-report">📤 Kirim laporan via WhatsApp</button>`;
-  return { title: 'Laporan', tab: 'more', back: '/lainnya', html };
+`;
+  return { title: 'Laporan', tab: 'more', back: '/lainnya', html, headAction: headBtn('share', 'send-report', 'Kirim laporan via WhatsApp') };
 }
 actions['report-period'] = el => { ui.reportPeriod = el.dataset.p; refresh(); };
 
@@ -1254,41 +1322,40 @@ function viewDebts() {
   const debts = Store.debts().sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const total = debts.reduce((a, s) => a + s.total - s.paid, 0);
   const html = `
-    <div class="card"><span class="muted">Total belum dibayar</span><p class="big-num">${rp(total)}</p></div>
-    <div class="list">${debts.length ? debts.map(saleRow).join('') : emptyState('🎉', 'Semua penjualan sudah lunas.')}</div>`;
-  return { title: 'Belum Lunas', tab: 'more', back: '/lainnya', html };
+    <div class="card"><span class="muted small">Total belum dibayar</span><p class="big-num">${rp(total)}</p></div>
+    ${debts.length ? `<div class="list boxed">${debts.map(saleRow).join('')}</div>` : emptyState('check', 'Semua penjualan sudah lunas.')}`;
+  return { title: 'Belum lunas', tab: 'more', back: '/lainnya', html };
 }
 
 function saleRow(s) {
   const rest = s.total - s.paid;
   return `<a class="row" href="#/nota/${s.id}">
-    <div class="row-main"><div class="row-title">${esc(s.customer || 'Pembeli umum')} <span class="muted">· ${esc(s.no)}</span>${(s.proofs || []).length ? ' <span title="Ada bukti transfer">📎</span>' : ''}</div>
+    <div class="row-main"><div class="row-title">${esc(s.customer || 'Pembeli umum')} <span class="tag">${esc(s.no)}</span>${clipMark(s)}</div>
     <div class="row-sub">${esc(s.lines.map(l => l.name).join(', '))}</div>
-    <div class="row-sub">${s.city ? '📍 ' + esc(s.city) + ' · ' : ''}${fmtDateTime(s.date)}</div></div>
+    <div class="row-sub">${s.city ? esc(s.city) + ' · ' : ''}${fmtDateTime(s.date)}</div></div>
     <div class="row-side"><div class="row-price">${rp(s.total)}</div>
     ${s.voided ? '<span class="pill batal">Batal</span>' : rest > 0 ? `<div class="small warn-text">sisa ${rp(rest)}</div>` : '<div class="small ok-text">lunas</div>'}</div></a>`;
 }
 
-/* ================= Riwayat ================= */
 function viewHistory() {
-  const tabs = [['jual', '🧾 Penjualan'], ['stok', '📦 Keluar/masuk stok'], ['belanja', '🛒 Belanja']];
+  const tabs = [['jual', 'Penjualan'], ['stok', 'Stok masuk/keluar'], ['belanja', 'Belanja']];
   let body = '';
   if (ui.historyTab === 'jual') {
     const list = Store.data.sales.slice().reverse().slice(0, 300);
-    body = list.length ? list.map(saleRow).join('') : emptyState('🧾', 'Belum ada penjualan.');
+    body = list.length ? list.map(saleRow).join('') : emptyState('receipt', 'Belum ada penjualan.');
   } else if (ui.historyTab === 'stok') {
     const list = Store.data.moves.slice().reverse().slice(0, 300);
-    body = list.length ? list.map(moveRow).join('') : emptyState('📦', 'Belum ada riwayat stok.');
+    body = list.length ? list.map(moveRow).join('') : emptyState('box', 'Belum ada riwayat stok.');
   } else {
     const list = Store.data.purchases.slice().reverse();
     body = list.length ? list.map(p => `<details class="row details"><summary>
         <div class="row-main"><div class="row-title">${fmtDate(p.date)}${p.supplier ? ' · ' + esc(p.supplier) : ''}</div>
         <div class="row-sub">${p.lines.length} barang</div></div><div class="row-side"><div class="row-price">${rp(p.total)}</div></div></summary>
         ${p.lines.map(l => `<div class="r-line small"><span>${fmtNum(l.qty)} ${esc(l.unit || '')} ${esc(l.name)}${l.orderNo ? ' (' + esc(l.orderNo) + ')' : ''}</span><span>${rp(l.qty * l.price)}</span></div>`).join('')}
-      </details>`).join('') : emptyState('🛒', 'Belum ada catatan belanja.');
+      </details>`).join('') : emptyState('cart', 'Belum ada catatan belanja.');
   }
-  const html = `<div class="chips">${tabs.map(([k, l]) => `<button class="chip ${ui.historyTab === k ? 'on' : ''}" data-action="history-tab" data-tab="${k}">${l}</button>`).join('')}</div>
-    <div class="list">${body}</div>`;
+  const html = `<div class="chips" style="padding-top:0">${tabs.map(([k, l]) => `<button class="chip ${ui.historyTab === k ? 'on' : ''}" data-action="history-tab" data-tab="${k}">${l}</button>`).join('')}</div>
+    <div class="list ${body.includes('class="empty"') ? '' : 'boxed'}" style="margin-top:8px">${body}</div>`;
   return { title: 'Riwayat', tab: 'more', back: '/lainnya', html };
 }
 actions['history-tab'] = el => { ui.historyTab = el.dataset.tab; refresh(); };
@@ -1297,11 +1364,11 @@ actions['history-tab'] = el => { ui.historyTab = el.dataset.tab; refresh(); };
 function viewStockCheck() {
   const html = `
     <p class="muted small">Hitung barang yang ada di mobil box/gudang, lalu isi jumlah sebenarnya. Hanya barang yang angkanya berubah yang akan disimpan.</p>
-    <div class="sticky-tools"><input type="search" id="checkSearch" class="search" placeholder="🔍 Cari barang…" value="${esc(ui.checkQuery)}"></div>
+    <div class="sticky-tools"><div class="search-wrap">${ic('search')}<input type="search" id="checkSearch" class="search" placeholder="Cari barang" value="${esc(ui.checkQuery)}"></div></div>
     <div id="checkList"></div>
     <div class="sticky-bottom"><button class="btn primary big block" id="checkSave" data-action="check-save">Simpan perubahan (0)</button></div>`;
   return {
-    title: 'Cek Stok', tab: 'more', back: '/lainnya', html,
+    title: 'Cek stok', tab: 'more', back: '/lainnya', html,
     mount() {
       const s = $('#checkSearch');
       s.addEventListener('input', () => { ui.checkQuery = s.value; drawCheckList(); });
@@ -1330,7 +1397,7 @@ function drawCheckList() {
       return `<div class="check-row ${changed ? 'changed' : ''}"><div class="row-main"><div class="row-title">${esc(i.name)}</div>
         <div class="row-sub">tercatat: ${fmtNum(i.stock)} ${esc(i.unit)}</div></div>
         <input class="qty-in" data-check="${i.id}" inputmode="decimal" placeholder="${fmtNum(i.stock)}" value="${v !== undefined ? fmtNum(v) : ''}" aria-label="Stok sebenarnya ${esc(i.name)}"></div>`;
-    }).join('')}</section>`).join('') || emptyState('📋', 'Tidak ada barang.');
+    }).join('')}</section>`).join('') || emptyState('listCheck', 'Tidak ada barang.');
   updateCheckCount();
 }
 function updateCheckCount() {
@@ -1352,53 +1419,38 @@ function viewSettings() {
   const st = Store.data.settings;
   const html = `
     <form id="setForm" class="form card">
-      <h3>🏪 Data toko (tampil di nota)</h3>
+      <h3>Data toko</h3>
       <label>Nama toko<input name="storeName" value="${esc(st.storeName)}"></label>
-      <label>Alamat<input name="storeAddress" value="${esc(st.storeAddress)}"></label>
-      <label>No. HP / WA toko<input name="storePhone" type="tel" value="${esc(st.storePhone)}"></label>
-      <h3>📤 Laporan</h3>
-      <label>No. WA penerima laporan (mis. anak)<input name="reportPhone" type="tel" value="${esc(st.reportPhone)}" placeholder="08xxxxxxxxxx"></label>
-      <label>Stok minimum bawaan untuk barang baru<input name="defaultMinStock" inputmode="decimal" value="${fmtNum(st.defaultMinStock)}"></label>
-      <button class="btn primary block">💾 Simpan pengaturan</button>
+      <label>Alamat<input name="storeAddress" value="${esc(st.storeAddress)}" placeholder="tampil di nota"></label>
+      <label>No. HP / WA toko<input name="storePhone" type="tel" value="${esc(st.storePhone)}" placeholder="tampil di nota"></label>
+      <label>No. WA penerima laporan<input name="reportPhone" type="tel" value="${esc(st.reportPhone)}" placeholder="08xxxxxxxxxx"></label>
+      <label>Stok minimum bawaan barang baru<input name="defaultMinStock" inputmode="decimal" value="${fmtNum(st.defaultMinStock)}"></label>
+      <button class="btn primary block">Simpan pengaturan</button>
     </form>
-    ${Cloud.enabled ? `<section class="card">
-      <h3>☁️ Akun online</h3>
+    ${Cloud.enabled ? `<div class="section-label">Akun online</div>
+    <div class="card">
       <p>Masuk sebagai <b>${esc(Cloud.user && Cloud.user.email)}</b></p>
-      <p class="small">${syncStatusText()}</p>
-      <p class="muted small">Data tersimpan otomatis secara online dan bisa dilihat dari HP lain yang masuk dengan akun yang diizinkan.</p>
-      <button class="btn block" data-action="sign-out">🚪 Keluar dari akun</button>
-    </section>` : `<section class="card">
-      <h3>📱 Mode offline</h3>
-      <p class="muted small">Data hanya tersimpan di HP ini. Versi online (bisa dipantau dari HP lain) bisa diaktifkan dengan mengisi <b>js/firebase-config.js</b> — lihat panduan SETUP-FIREBASE.md di GitHub.</p>
-    </section>`}
-    <section class="card">
-      <h3>💾 Backup data</h3>
-      <p class="muted small">${Cloud.enabled ? 'Data sudah tersimpan online. Backup ke file tetap bisa dibuat sebagai cadangan tambahan.' : 'Data tersimpan di HP ini saja. Buat backup secara rutin dan kirim ke WA/Google Drive supaya aman jika HP rusak atau hilang.'}
-      ${st.lastBackup ? '<br>Backup terakhir: <b>' + fmtDateTime(st.lastBackup) + '</b>' : '<br><b>Belum pernah backup.</b>'}</p>
-      <div class="stack">
-        <button class="btn primary block" data-action="backup">💾 Buat / kirim backup</button>
-        <button class="btn block" data-action="import-backup">♻️ Pulihkan dari file backup</button>
-      </div>
-    </section>
-    <section class="card">
-      <h3>📄 Excel / CSV</h3>
-      <p class="muted small">Cara cepat memasukkan ratusan barang: isi template di Excel/Google Sheets di laptop, simpan sebagai CSV, lalu impor di sini. Barang dengan nama yang sama akan diperbarui.</p>
-      <div class="stack">
-        <button class="btn block" data-action="csv-template">⬇️ Unduh template CSV</button>
-        <button class="btn block" data-action="import-csv">📥 Impor barang dari CSV</button>
-        <button class="btn block" data-action="export-csv">📤 Unduh daftar barang (CSV)</button>
-      </div>
-    </section>
-    <section class="card">
-      <h3>🏷️ Kategori</h3>
-      <div class="chips wrap">${Store.data.categories.map(c => `<span class="chip">${esc(c)} <button class="chip-x" data-action="cat-del" data-cat="${esc(c)}" aria-label="Hapus kategori ${esc(c)}">✕</button></span>`).join('')}</div>
-      <button class="btn block" data-action="cat-add">➕ Tambah kategori</button>
-    </section>
-    <section class="card">
-      <h3>⚠️ Zona berbahaya</h3>
-      <button class="btn danger-ghost block" data-action="reset-all">🗑️ Hapus semua data</button>
-    </section>
-    <p class="muted center small">Aplikasi Toko Bangunan · versi ${APP_VERSION} · data ${Store.data.items.length} barang, ${Store.data.sales.length} penjualan</p>`;
+      <p class="small muted" style="margin:0">${syncStatusText()}</p>
+      <button class="link-btn danger" data-action="sign-out" style="margin-top:6px">Keluar dari akun</button>
+    </div>` : `<div class="section-label">Penyimpanan</div>
+    <div class="card"><p class="muted small" style="margin:0">Data hanya tersimpan di HP ini. Versi online (bisa dipantau dari HP lain) diaktifkan lewat <b>js/firebase-config.js</b> — lihat SETUP-FIREBASE.md di GitHub.</p></div>`}
+    <div class="section-label">Backup & data</div>
+    <div class="menu">
+      ${menuItem({ icon: 'database', label: 'Buat / kirim backup', sub: st.lastBackup ? 'Terakhir ' + fmtDateTime(st.lastBackup) : 'Belum pernah backup', action: 'backup' })}
+      ${menuItem({ icon: 'refresh', label: 'Pulihkan dari backup', action: 'import-backup' })}
+    </div>
+    <div class="menu">
+      ${menuItem({ icon: 'file', label: 'Unduh template Excel (CSV)', action: 'csv-template' })}
+      ${menuItem({ icon: 'upload', label: 'Impor barang dari CSV', sub: 'Barang dengan nama sama akan diperbarui', action: 'import-csv' })}
+      ${menuItem({ icon: 'download', label: 'Unduh daftar barang (CSV)', action: 'export-csv' })}
+    </div>
+    <div class="section-label">Kategori</div>
+    <div class="card">
+      <div class="chips wrap" style="padding-top:0">${Store.data.categories.map(c => `<span class="chip">${esc(c)}<button class="chip-x" data-action="cat-del" data-cat="${esc(c)}" aria-label="Hapus kategori ${esc(c)}">${ic('x', 'sm')}</button></span>`).join('')}</div>
+      <button class="link-btn" data-action="cat-add">Tambah kategori</button>
+    </div>
+    <button class="link-btn danger" data-action="reset-all">Hapus semua data</button>
+    <p class="muted center small">Toko Bangunan · versi ${APP_VERSION} · ${Store.data.items.length} barang, ${Store.data.sales.length} penjualan</p>`;
   return {
     title: 'Pengaturan', tab: 'more', back: '/lainnya', html,
     mount() {
@@ -1575,8 +1627,8 @@ function proofTarget(ctx) {
 }
 function proofInner(ctx, list) {
   return list.map(id => `<button type="button" class="proof-thumb" data-action="photo-view" data-ctx="${esc(ctx)}" data-photo-id="${esc(id)}" aria-label="Lihat bukti transfer"><img data-photo="${esc(id)}" alt="Bukti transfer"></button>`).join('')
-    + `<label class="proof-add"><input type="file" accept="image/*" capture="environment" data-proof-input="${esc(ctx)}"><span>📷</span>Kamera</label>
-       <label class="proof-add"><input type="file" accept="image/*" multiple data-proof-input="${esc(ctx)}"><span>🖼️</span>Galeri</label>`;
+    + `<label class="proof-add"><input type="file" accept="image/*" capture="environment" data-proof-input="${esc(ctx)}">${ic('camera')}Kamera</label>
+       <label class="proof-add"><input type="file" accept="image/*" multiple data-proof-input="${esc(ctx)}">${ic('image')}Galeri</label>`;
 }
 function proofBox(ctx) {
   const t = proofTarget(ctx);
@@ -1623,8 +1675,8 @@ document.addEventListener('change', async e => {
 actions['photo-view'] = el => {
   const ctx = el.dataset.ctx, id = el.dataset.photoId;
   openModal('Bukti transfer', `<div class="proof-full-wrap"><img class="proof-full" data-photo="${esc(id)}" alt="Bukti transfer"></div>
-    <div class="btn-row"><button class="btn" data-action="photo-share" data-photo-id="${esc(id)}">📤 Bagikan</button>
-    <button class="btn danger-ghost" data-action="photo-del" data-ctx="${esc(ctx)}" data-photo-id="${esc(id)}">🗑️ Hapus</button></div>`);
+    <button class="btn block" data-action="photo-share" data-photo-id="${esc(id)}" style="margin-top:14px">Bagikan</button>
+    <button class="link-btn danger" data-action="photo-del" data-ctx="${esc(ctx)}" data-photo-id="${esc(id)}">Hapus foto</button>`);
 };
 actions['photo-del'] = el => {
   if (!confirm('Hapus foto bukti transfer ini?')) return;
@@ -1662,10 +1714,10 @@ async function backupContent() {
 function syncStatusText() {
   const n = Cloud.pendingCount();
   switch (Cloud.status) {
-    case 'saving': return '⏳ Menyimpan ' + n + ' perubahan ke online…';
-    case 'offline': return n ? '📴 Tidak ada sinyal — ' + n + ' perubahan akan dikirim otomatis saat ada sinyal.' : '📴 Tidak ada sinyal. Data tetap tersimpan di HP.';
-    case 'error': return '⚠️ ' + esc(Cloud.error || 'Gagal sinkron.');
-    default: return '✅ Semua data sudah tersimpan online.';
+    case 'saving': return 'Menyimpan ' + n + ' perubahan ke online…';
+    case 'offline': return n ? 'Tidak ada sinyal — ' + n + ' perubahan dikirim otomatis saat ada sinyal.' : 'Tidak ada sinyal. Data tetap tersimpan di HP.';
+    case 'error': return esc(Cloud.error || 'Gagal sinkron.');
+    default: return 'Semua data sudah tersimpan online.';
   }
 }
 
@@ -1673,16 +1725,16 @@ function updateSyncBadge() {
   const b = $('#sync');
   if (!b) return;
   b.hidden = !(Cloud.enabled && Cloud.phase === 'ready');
-  const icon = { saving: '⏳', offline: '📴', error: '⚠️' }[Cloud.status] || '☁️';
-  b.textContent = icon;
+  const icon = { saving: 'refresh', offline: 'cloudOff', error: 'alert' }[Cloud.status] || 'cloud';
+  if (b.dataset.icon !== icon) { b.innerHTML = ic(icon); b.dataset.icon = icon; }
   b.className = 'icon-btn sync ' + Cloud.status;
-  b.setAttribute('aria-label', 'Status online: ' + syncStatusText().replace(/<[^>]+>/g, ''));
+  b.setAttribute('aria-label', 'Status online: ' + syncStatusText());
 }
 
 actions['sync-info'] = () => {
   openModal('Status online', `<p>${syncStatusText()}</p>
     <p class="muted small">Masuk sebagai ${esc(Cloud.user && Cloud.user.email)}</p>
-    <button class="btn block" data-action="sync-now">🔄 Sinkron sekarang</button>`);
+    <button class="btn block" data-action="sync-now">Sinkron sekarang</button>`);
 };
 actions['sync-now'] = () => { Cloud.push(); Cloud.listen(); closeModal(); toast('Sinkron dimulai'); };
 actions['sign-out'] = async () => {
@@ -1712,7 +1764,7 @@ function renderGate() {
       <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
       <p id="loginErr" class="warn-text" hidden></p>
       <button class="btn primary big block">Masuk</button>
-      <button type="button" class="btn ghost block" data-action="forgot">Lupa password?</button>
+      <button type="button" class="link-btn" data-action="forgot">Lupa password?</button>
     </form>`;
     $('#loginForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -1734,16 +1786,16 @@ function renderGate() {
       <p>HP ini sudah berisi data (<b>${j.items} barang, ${j.sales} penjualan, ${j.orders} pesanan</b>), dan data toko online juga sudah ada.</p>
       <p>Mau diapakan data di HP ini?</p>
       <div class="stack">
-        <button class="btn primary big" data-action="join" data-mode="online">☁️ Pakai data online saja<br><small>data di HP ini dibuang (cocok untuk HP pemantau)</small></button>
-        <button class="btn big" data-action="join" data-mode="merge">➕ Gabungkan ke data online<br><small>data di HP ini ikut dikirim ke online</small></button>
+        <button class="btn primary big" data-action="join" data-mode="online">Pakai data online saja<small>data di HP ini dibuang (cocok untuk HP pemantau)</small></button>
+        <button class="btn big" data-action="join" data-mode="merge">Gabungkan ke data online<small>data di HP ini ikut dikirim ke online</small></button>
       </div>
     </div>`;
     return;
   }
   if (p === 'error') {
-    view.innerHTML = `<div class="card"><h2>⚠️ Belum bisa masuk</h2><p>${esc(Cloud.error)}</p>
-      <div class="stack"><button class="btn primary big" data-action="reload">🔄 Coba lagi</button>
-      ${Cloud.user ? '<button class="btn" data-action="gate-sign-out">🚪 Masuk dengan akun lain</button>' : ''}</div></div>`;
+    view.innerHTML = `<div class="card"><h2>Belum bisa masuk</h2><p>${esc(Cloud.error)}</p>
+      <div class="stack"><button class="btn primary big" data-action="reload">Coba lagi</button>
+      ${Cloud.user ? '<button class="link-btn" data-action="gate-sign-out">Masuk dengan akun lain</button>' : ''}</div></div>`;
     return;
   }
   const msg = { loading: 'Mengambil data toko dari online…', checking: 'Memeriksa akun…' }[p] || 'Menyiapkan aplikasi…';
@@ -1783,7 +1835,10 @@ document.addEventListener('focusout', () => {
 window.addEventListener('hashchange', () => { pendingRefresh = false; });
 
 /* ================= Mulai ================= */
+const TAB_ICONS = { home: 'home', items: 'box', sell: 'receipt', orders: 'clipboard', more: 'menu' };
 async function boot() {
+  $$('.tabbar a').forEach(a => a.insertAdjacentHTML('afterbegin', ic(TAB_ICONS[a.dataset.tab])));
+  $('#back').innerHTML = ic('back');
   if (!location.hash) history.replaceState(null, '', '#/');
   await Store.load();
   Store.syncShopping();

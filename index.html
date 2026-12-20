@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#b45309">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Aplikasi catatan stok, penjualan, pesanan, dan belanja untuk toko bangunan.">
   <title>Toko Bangunan</title>
   <link rel="manifest" href="manifest.webmanifest">
@@ -13,20 +13,20 @@
 </head>
 <body>
   <header class="topbar">
-    <button id="back" class="icon-btn" data-action="back" aria-label="Kembali" hidden>←</button>
+    <button id="back" class="icon-btn" data-action="back" aria-label="Kembali" hidden></button>
     <h1 id="title">Toko Bangunan</h1>
-    <button id="sync" class="icon-btn sync" data-action="sync-info" hidden>☁️</button>
+    <button id="sync" class="icon-btn sync" data-action="sync-info" hidden></button>
     <div id="head-action"></div>
   </header>
 
   <main id="view" class="view"></main>
 
   <nav class="tabbar" aria-label="Menu utama">
-    <a href="#/" data-tab="home"><span>🏠</span>Beranda</a>
-    <a href="#/barang" data-tab="items"><span>📦</span>Barang</a>
-    <a href="#/jual" data-tab="sell"><span>🧾</span>Jual</a>
-    <a href="#/pesanan" data-tab="orders"><span>📝</span>Pesanan</a>
-    <a href="#/lainnya" data-tab="more"><span>☰</span>Lainnya</a>
+    <a href="#/" data-tab="home">Beranda</a>
+    <a href="#/barang" data-tab="items">Barang</a>
+    <a href="#/jual" data-tab="sell">Jual</a>
+    <a href="#/pesanan" data-tab="orders">Pesanan</a>
+    <a href="#/lainnya" data-tab="more">Lainnya</a>
   </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
