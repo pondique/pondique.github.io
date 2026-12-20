@@ -82,6 +82,16 @@ const Persist = {
       } catch (e) { resolve(false); }
     });
   },
+  clearPrefix(prefix) {
+    if (!this.db) return Promise.resolve();
+    return new Promise(resolve => {
+      try {
+        const tx = this.db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').delete(IDBKeyRange.bound(prefix, prefix + '\uffff'));
+        tx.oncomplete = tx.onerror = () => resolve();
+      } catch (e) { resolve(); }
+    });
+  },
   del(key) {
     if (!this.db) return Promise.resolve();
     return new Promise(resolve => {
@@ -256,6 +266,7 @@ const Store = {
       lines, subtotal: Math.round(subtotal), discount: Math.round(discount), total, paid,
       payments: paid > 0 ? [{ date: nowISO(), amount: paid }] : [],
       note: String(input.note || '').trim(),
+      proofs: (input.proofs || []).slice(),
       orderId: input.orderId || null,
       voided: false
     };
@@ -327,6 +338,7 @@ const Store = {
       city: String(input.city || '').trim(),
       dueDate: input.dueDate || '',
       note: String(input.note || '').trim(),
+      proofs: (input.proofs || []).slice(),
       lines, total
     };
     let o;
@@ -382,7 +394,8 @@ const Store = {
     const s = this.createSale({
       customer: o.customer, city: o.city, phone: o.phone, lines,
       discount: Math.max(0, lines.reduce((a, l) => a + l.qty * l.price, 0) - o.total),
-      paid: o.paid, note: 'Dari pesanan ' + o.no + (o.note ? ' — ' + o.note : ''), orderId: o.id
+      paid: o.paid, note: 'Dari pesanan ' + o.no + (o.note ? ' — ' + o.note : ''), orderId: o.id,
+      proofs: o.proofs || []
     });
     o.status = 'selesai';
     o.saleId = s.id;

@@ -357,6 +357,7 @@ const Cloud = {
     Store.data = emptyData();
     await Store.flush();
     await Persist.del('sync');
+    await Photos.clearLocal();
     localStorage.removeItem(CART_KEY);
     this.state = { uid: null, joined: false, hashes: {}, last: {} };
     this.localStr = {};

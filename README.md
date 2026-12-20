@@ -13,7 +13,8 @@ Aplikasi web sederhana untuk menggantikan buku catatan toko bangunan. Bisa dibuk
 - **Laporan**: omzet, laba kotor, uang diterima, belanja stok, barang terlaris, dan penjualan per kota.
 - **Belum lunas (piutang)**: daftar pembeli yang masih berutang.
 - **Kirim laporan via WhatsApp**: ringkasan harian untuk anggota keluarga yang ikut memantau.
-- **Backup & pulihkan** (file `.json`) serta **impor/ekspor Excel (CSV)**.
+- **Bukti transfer**: foto langsung pakai kamera atau ambil dari galeri (mis. screenshot kiriman pembeli). Bisa dilampirkan di penjualan, pembayaran susulan, dan pesanan, lalu ditandai 📎 di daftar.
+- **Backup & pulihkan** (file `.json`, termasuk foto bukti transfer) serta **impor/ekspor Excel (CSV)**.
 
 ## Penyimpanan data
 
@@ -43,6 +44,7 @@ Hanya berisi HTML, CSS, dan JavaScript biasa, tanpa proses build. Semua file lan
 - `index.html`: kerangka halaman
 - `js/store.js`: penyimpanan di HP (IndexedDB) dan logika data (stok, penjualan, pesanan, belanja, CSV, backup)
 - `js/cloud.js`: sinkron ke Firebase (login email, Firestore, sinkron per catatan dengan penanda waktu server)
+- `js/photos.js`: foto bukti transfer (diperkecil ke JPEG, disimpan di IndexedDB; versi online diunggah ke Firestore `toko/utama/photos`)
 - `js/firebase-config.js`: konfigurasi Firebase (`null` = mode offline)
 - `js/app.js`: tampilan dan navigasi
 - `firestore.rules`: aturan keamanan Firestore (daftar email yang diizinkan)

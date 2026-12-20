@@ -81,7 +81,7 @@ Ikon di pojok kanan atas menunjukkan status sinkron:
 
 ## Batas gratis
 
-Paket gratis Firebase (Spark) mencakup 50.000 kali baca dan 20.000 kali tulis per hari, serta penyimpanan 1 GB. Aplikasi ini hanya mengambil data yang berubah, jadi pemakaian toko biasa jauh di bawah batas tersebut. Paket gratis tidak memerlukan kartu kredit dan tidak akan pernah menagih biaya.
+Paket gratis Firebase (Spark) mencakup 50.000 kali baca dan 20.000 kali tulis per hari, serta penyimpanan 1 GB. Aplikasi ini hanya mengambil data yang berubah, jadi pemakaian toko biasa jauh di bawah batas tersebut. Foto bukti transfer diperkecil menjadi sekitar 100–300 KB per foto, sehingga 1 GB cukup untuk ribuan foto. Foto juga hanya diunduh ke HP lain ketika dibuka. Paket gratis tidak memerlukan kartu kredit dan tidak akan pernah menagih biaya.
 
 ## Menambah atau mencabut akses
 

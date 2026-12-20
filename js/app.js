@@ -93,7 +93,8 @@ function openModal(title, html, onMount) {
   document.body.appendChild(wrap);
   document.body.classList.add('no-scroll');
   if (onMount) onMount(wrap);
-  const first = $('input:not([type=checkbox]):not([type=hidden]), select, textarea', wrap);
+  hydratePhotos(wrap);
+  const first = $('input:not([type=checkbox]):not([type=hidden]):not([type=file]), select, textarea', wrap);
   if (first) setTimeout(() => first.focus(), 50);
 }
 function closeModal() {
@@ -119,7 +120,7 @@ const ui = {
 };
 
 function emptyCart() {
-  return { lines: [], customer: '', city: '', phone: '', discount: 0, payFull: true, paid: 0, note: '' };
+  return { lines: [], customer: '', city: '', phone: '', discount: 0, payFull: true, paid: 0, note: '', proofs: [] };
 }
 function loadCart() {
   try { return Object.assign(emptyCart(), JSON.parse(localStorage.getItem(CART_KEY)) || {}); }
@@ -175,6 +176,7 @@ function render() {
       const view = $('#view');
       view.innerHTML = v.html;
       if (v.mount) v.mount(view);
+      hydratePhotos(view);
       window.scrollTo(0, keepScroll ? y : 0);
       return;
     }
@@ -274,7 +276,7 @@ function orderRow(o) {
   const label = { menunggu: '⏳ Belum dibelanjakan', siap: '📦 Siap diserahkan', selesai: '✅ Selesai', batal: '✖ Batal' }[st];
   const rest = o.total - o.paid;
   return `<a class="row" href="#/pesanan/${o.id}">
-    <div class="row-main"><div class="row-title">${esc(o.customer || 'Tanpa nama')} <span class="muted">· ${esc(o.no)}</span></div>
+    <div class="row-main"><div class="row-title">${esc(o.customer || 'Tanpa nama')} <span class="muted">· ${esc(o.no)}</span>${(o.proofs || []).length ? ' <span title="Ada bukti transfer">📎</span>' : ''}</div>
     <div class="row-sub">${esc(o.lines.map(l => fmtNum(l.qty) + ' ' + l.unit + ' ' + l.name).join(', '))}</div>
     <div class="row-sub">${o.city ? '📍 ' + esc(o.city) + ' · ' : ''}${fmtDate(o.date)}${o.dueDate ? ' · janji ' + fmtDate(o.dueDate) : ''}</div></div>
     <div class="row-side"><span class="pill ${st}">${label}</span><div class="row-price">${rp(o.total)}</div>
@@ -635,6 +637,8 @@ function renderCart() {
         <label><input type="radio" name="pay" value="part" ${!c.payFull ? 'checked' : ''}> 🕒 Belum lunas / DP</label>
       </div>
       <label id="paidWrap" ${c.payFull ? 'hidden' : ''}>Sudah dibayar<input name="paid" class="money" inputmode="numeric" value="${moneyStr(c.paid)}" placeholder="0"></label>
+      <div class="field-label">Bukti transfer <span class="muted small">(opsional)</span></div>
+      ${proofBox('cart')}
       <label>Catatan<input name="note" value="${esc(c.note)}" placeholder="opsional"></label>
       <datalist id="cityList">${knownCities().map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <button class="btn primary big block">💾 Simpan & buat nota</button>
@@ -667,6 +671,7 @@ function renderCart() {
     f.addEventListener('change', () => { c.payFull = f.pay.value === 'full'; $('#paidWrap').hidden = c.payFull; saveCart(); });
     f.addEventListener('submit', e => { e.preventDefault(); submitSale(); });
   }
+  hydratePhotos(box);
 }
 
 function updateCartTotals() {
@@ -702,7 +707,13 @@ actions['cart-step'] = el => {
   renderCart();
 };
 actions['cart-del'] = el => { ui.cart.lines.splice(+el.dataset.line, 1); saveCart(); refresh(); };
-actions['cart-clear'] = () => { if (confirm('Kosongkan penjualan ini?')) { ui.cart = emptyCart(); saveCart(); refresh(); } };
+actions['cart-clear'] = () => {
+  if (!confirm('Kosongkan penjualan ini?')) return;
+  const old = ui.cart.proofs || [];
+  ui.cart = emptyCart(); saveCart();
+  old.forEach(id => Photos.removeIfUnused(id));
+  refresh();
+};
 
 function submitSale() {
   const c = ui.cart;
@@ -716,7 +727,7 @@ function submitSale() {
   const t = cartTotals();
   const s = Store.createSale({
     customer: c.customer, city: c.city, phone: c.phone, lines, discount: t.discount,
-    paid: c.payFull ? t.total : c.paid, note: c.note
+    paid: c.payFull ? t.total : c.paid, note: c.note, proofs: c.proofs || []
   });
   ui.cart = emptyCart();
   saveCart();
@@ -773,6 +784,7 @@ function viewReceipt([id]) {
     <div class="stack no-print">
       <button class="btn wa big block" data-action="receipt-wa" data-id="${s.id}">📤 Kirim nota via WhatsApp</button>
       <button class="btn block" data-action="print">🖨️ Cetak nota</button>
+      <div class="card"><h3>📎 Bukti transfer</h3>${proofBox('sale:' + s.id)}</div>
       ${rest > 0 && !s.voided ? `<button class="btn primary block" data-action="pay-sale" data-id="${s.id}">💰 Catat pembayaran (sisa ${rp(rest)})</button>` : ''}
       ${s.payments.length > 1 ? `<div class="card"><h3>Riwayat pembayaran</h3>${s.payments.map(p => `<div class="r-line"><span>${fmtDateTime(p.date)}</span><span>${rp(p.amount)}</span></div>`).join('')}</div>` : ''}
       <a class="btn block" href="#/jual">🧾 Penjualan baru</a>
@@ -789,6 +801,8 @@ actions['pay-sale'] = el => {
   openModal('Catat pembayaran ' + s.no, `<form id="mForm" class="form">
     <p>Sisa tagihan: <b>${rp(rest)}</b></p>
     <label>Jumlah dibayar<input name="amt" class="money" inputmode="numeric" value="${moneyStr(rest)}"></label>
+    <div class="field-label">Bukti transfer <span class="muted small">(opsional)</span></div>
+    ${proofBox('sale:' + s.id)}
     <button class="btn primary big block">Simpan pembayaran</button></form>`, m => {
     $('#mForm', m).addEventListener('submit', e => {
       e.preventDefault();
@@ -828,7 +842,7 @@ function viewOrderForm([id], _p, path) {
   const o = id ? Store.order(id) : null;
   if (id && (!o || o.status !== 'aktif')) { go(id ? '/pesanan/' + id : '/pesanan'); return null; }
   if (!ui.orderDraft || ui.orderDraft._path !== path) {
-    ui.orderDraft = o ? JSON.parse(JSON.stringify(o)) : { customer: '', phone: '', city: '', dueDate: '', note: '', lines: [], paid: 0 };
+    ui.orderDraft = o ? JSON.parse(JSON.stringify(o)) : { customer: '', phone: '', city: '', dueDate: '', note: '', lines: [], paid: 0, proofs: [] };
     ui.orderDraft._path = path;
   }
   const html = `<div id="orderBox"></div>`;
@@ -870,12 +884,15 @@ function renderOrderForm(o) {
       <div class="total-row grand"><span>TOTAL</span><span id="oTotal">${rp(total)}</span></div>
       <label>Sudah dibayar<div class="input-btn"><input name="paid" class="money" inputmode="numeric" value="${moneyStr(d.paid)}" placeholder="0">
         <button type="button" class="btn small" data-action="order-paid-full">Lunas</button></div></label>
+      <div class="field-label">Bukti transfer <span class="muted small">(opsional)</span></div>
+      ${proofBox('order-draft')}
       <label>Catatan<textarea name="note" rows="2">${esc(d.note)}</textarea></label>
     </div>
     <datalist id="cityList">${knownCities().map(x => `<option value="${esc(x)}">`).join('')}</datalist>
     <button class="btn primary big block">💾 Simpan pesanan</button>
   </form>`;
   const f = $('#orderForm');
+  hydratePhotos(f);
   f.addEventListener('input', e => {
     const t = e.target;
     if (t.dataset.oline !== undefined) {
@@ -949,6 +966,7 @@ function viewOrderDetail([id]) {
       <div class="total-row"><span>Sudah dibayar</span><span>${rp(o.paid)}</span></div>
       ${rest > 0 ? `<div class="total-row warn-text"><span>Sisa</span><span>${rp(rest)}</span></div>` : '<div class="total-row ok-text"><span>Status bayar</span><span>LUNAS</span></div>'}
     </div>
+    <div class="card"><h3>📎 Bukti transfer</h3>${proofBox('order:' + o.id)}</div>
     <div class="stack">
       ${st === 'menunggu' ? `<a class="btn big block" href="#/belanja">🛒 Lihat di daftar belanja</a>
          <button class="btn block" data-action="order-bought" data-id="${o.id}">✅ Tandai semua sudah dibelanjakan</button>` : ''}
@@ -1242,7 +1260,7 @@ function viewDebts() {
 function saleRow(s) {
   const rest = s.total - s.paid;
   return `<a class="row" href="#/nota/${s.id}">
-    <div class="row-main"><div class="row-title">${esc(s.customer || 'Pembeli umum')} <span class="muted">· ${esc(s.no)}</span></div>
+    <div class="row-main"><div class="row-title">${esc(s.customer || 'Pembeli umum')} <span class="muted">· ${esc(s.no)}</span>${(s.proofs || []).length ? ' <span title="Ada bukti transfer">📎</span>' : ''}</div>
     <div class="row-sub">${esc(s.lines.map(l => l.name).join(', '))}</div>
     <div class="row-sub">${s.city ? '📍 ' + esc(s.city) + ' · ' : ''}${fmtDateTime(s.date)}</div></div>
     <div class="row-side"><div class="row-price">${rp(s.total)}</div>
@@ -1400,7 +1418,8 @@ function viewSettings() {
 
 actions['backup'] = async () => {
   const name = 'backup-toko-' + todayStamp() + '.json';
-  const content = Store.exportJSON();
+  toast('Menyiapkan backup…');
+  const content = await backupContent();
   let shared = false;
   try {
     const file = new File([content], name, { type: 'application/json' });
@@ -1427,6 +1446,7 @@ actions['import-backup'] = async () => {
     if (!d || !Array.isArray(d.items)) throw new Error('bukan backup');
     if (!confirm(`Pulihkan backup${obj.exportedAt ? ' tanggal ' + fmtDateTime(obj.exportedAt) : ''}?\nIsi: ${d.items.length} barang, ${(d.sales || []).length} penjualan.\n\nSEMUA data di HP ini akan DIGANTI dengan isi backup.`)) return;
     Store.importJSON(text);
+    await Photos.importAll(obj.photos);
     toast('Data berhasil dipulihkan');
     go('/');
     render();
@@ -1489,8 +1509,11 @@ actions['cat-del'] = el => {
 actions['reset-all'] = () => {
   if (!confirm('HAPUS SEMUA DATA? Barang, penjualan, pesanan, dan riwayat akan hilang.' + (Cloud.enabled ? '\nData ONLINE juga ikut terhapus, termasuk di semua HP lain.' : '') + '\nPastikan sudah membuat backup.')) return;
   if (prompt('Ketik HAPUS untuk konfirmasi:') !== 'HAPUS') return;
+  const photoIds = Array.from(allPhotoIds());
   Store.resetAll();
   ui.cart = emptyCart();
+  ui.orderDraft = null;
+  photoIds.forEach(id => Photos.removeIfUnused(id));
   toast('Semua data dihapus');
   go('/');
   render();
@@ -1539,6 +1562,99 @@ actions['sample-data'] = () => {
   toast('Contoh data dimuat. Hapus lewat Pengaturan jika sudah selesai mencoba.');
   render();
 };
+
+/* ================= Bukti transfer (foto) ================= */
+function proofTarget(ctx) {
+  if (ctx === 'cart') return { list: ui.cart.proofs || (ui.cart.proofs = []), save: saveCart };
+  if (ctx === 'order-draft') return ui.orderDraft ? { list: ui.orderDraft.proofs || (ui.orderDraft.proofs = []), save: () => {} } : null;
+  const [kind, id] = ctx.split(':');
+  const rec = kind === 'sale' ? Store.sale(id) : Store.order(id);
+  return rec ? { list: rec.proofs || (rec.proofs = []), save: () => Store.save() } : null;
+}
+function proofInner(ctx, list) {
+  return list.map(id => `<button type="button" class="proof-thumb" data-action="photo-view" data-ctx="${esc(ctx)}" data-photo-id="${esc(id)}" aria-label="Lihat bukti transfer"><img data-photo="${esc(id)}" alt="Bukti transfer"></button>`).join('')
+    + `<label class="proof-add"><input type="file" accept="image/*" capture="environment" data-proof-input="${esc(ctx)}"><span>📷</span>Kamera</label>
+       <label class="proof-add"><input type="file" accept="image/*" multiple data-proof-input="${esc(ctx)}"><span>🖼️</span>Galeri</label>`;
+}
+function proofBox(ctx) {
+  const t = proofTarget(ctx);
+  return `<div class="proofs" data-ctx="${esc(ctx)}">${proofInner(ctx, t ? t.list : [])}</div>`;
+}
+function redrawProofs(ctx) {
+  const t = proofTarget(ctx);
+  $$('.proofs').filter(el => el.dataset.ctx === ctx).forEach(el => { el.innerHTML = proofInner(ctx, t ? t.list : []); hydratePhotos(el); });
+}
+function hydratePhotos(root) {
+  $$('img[data-photo]', root).forEach(img => {
+    if (img.dataset.loaded) return;
+    img.dataset.loaded = '1';
+    Photos.get(img.dataset.photo).then(src => {
+      if (src) img.src = src;
+      else {
+        const box = img.closest('.proof-thumb, .proof-full-wrap');
+        if (box) box.classList.add('missing');
+      }
+    });
+  });
+}
+
+document.addEventListener('change', async e => {
+  const inp = e.target;
+  if (!inp.dataset || !inp.dataset.proofInput) return;
+  const ctx = inp.dataset.proofInput;
+  const files = Array.from(inp.files || []);
+  inp.value = '';
+  if (!files.length) return;
+  toast('Menyimpan foto…');
+  let n = 0;
+  for (const f of files) {
+    try {
+      const id = await Photos.add(f);
+      const t = proofTarget(ctx);
+      if (t) { t.list.push(id); t.save(); n++; }
+    } catch (err) { alert('Gagal menyimpan foto: ' + err.message); }
+  }
+  redrawProofs(ctx);
+  if (n) toast(n > 1 ? n + ' bukti transfer tersimpan' : 'Bukti transfer tersimpan');
+});
+
+actions['photo-view'] = el => {
+  const ctx = el.dataset.ctx, id = el.dataset.photoId;
+  openModal('Bukti transfer', `<div class="proof-full-wrap"><img class="proof-full" data-photo="${esc(id)}" alt="Bukti transfer"></div>
+    <div class="btn-row"><button class="btn" data-action="photo-share" data-photo-id="${esc(id)}">📤 Bagikan</button>
+    <button class="btn danger-ghost" data-action="photo-del" data-ctx="${esc(ctx)}" data-photo-id="${esc(id)}">🗑️ Hapus</button></div>`);
+};
+actions['photo-del'] = el => {
+  if (!confirm('Hapus foto bukti transfer ini?')) return;
+  const ctx = el.dataset.ctx, id = el.dataset.photoId;
+  const t = proofTarget(ctx);
+  if (t) { const i = t.list.indexOf(id); if (i >= 0) t.list.splice(i, 1); t.save(); }
+  closeModal();
+  redrawProofs(ctx);
+  Photos.removeIfUnused(id);
+  toast('Foto dihapus');
+};
+actions['photo-share'] = async el => {
+  const data = await Photos.get(el.dataset.photoId);
+  if (!data) return alert('Foto belum tersedia di HP ini.');
+  const blob = await (await fetch(data)).blob();
+  const file = new File([blob], 'bukti-transfer.jpg', { type: 'image/jpeg' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Bukti transfer' }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  download('bukti-transfer.jpg', blob, 'image/jpeg');
+};
+
+async function backupContent() {
+  const photos = {};
+  for (const id of allPhotoIds()) {
+    const d = await Photos.get(id);
+    if (d) photos[id] = d;
+  }
+  const obj = JSON.parse(Store.exportJSON());
+  obj.photos = photos;
+  return JSON.stringify(obj);
+}
 
 /* ================= Online: layar masuk & status ================= */
 function syncStatusText() {
@@ -1674,9 +1790,11 @@ async function boot() {
     Store.onSave = () => Cloud.schedulePush();
     Cloud.onData = onRemoteData;
     Cloud.onChange = () => {
-      if (Cloud.phase !== lastPhase) { lastPhase = Cloud.phase; render(); }
+      if (Cloud.phase !== lastPhase) { lastPhase = Cloud.phase; render(); if (Cloud.phase === 'ready') Photos.flush(); }
       else updateSyncBadge();
     };
+    window.addEventListener('online', () => Photos.flush());
+    setInterval(() => Photos.flush(), 60000);
     render();
     Cloud.start();
   } else {
