@@ -40,12 +40,64 @@ function emptyData() {
   };
 }
 
+/* Penyimpanan di perangkat: IndexedDB (kapasitas besar), cadangan localStorage. */
+const Persist = {
+  db: null,
+  open() {
+    return new Promise(resolve => {
+      try {
+        const r = indexedDB.open('tokoBangunan', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => { this.db = r.result; resolve(this.db); };
+        r.onerror = r.onblocked = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  },
+  get(key) {
+    if (!this.db) return Promise.resolve(null);
+    return new Promise(resolve => {
+      try {
+        const r = this.db.transaction('kv').objectStore('kv').get(key);
+        r.onsuccess = () => resolve(r.result ?? null);
+        r.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  },
+  set(key, value) {
+    if (!this.db) return Promise.resolve(false);
+    return new Promise(resolve => {
+      try {
+        const tx = this.db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(value, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = tx.onabort = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  },
+  del(key) {
+    if (!this.db) return Promise.resolve();
+    return new Promise(resolve => {
+      try {
+        const tx = this.db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').delete(key);
+        tx.oncomplete = tx.onerror = () => resolve();
+      } catch (e) { resolve(); }
+    });
+  }
+};
+
 const Store = {
   data: null,
+  onSave: null,      // dipanggil setiap data berubah (untuk sinkron online)
+  _timer: null,
 
-  load() {
-    let d = null;
-    try { d = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { d = null; }
+  async load() {
+    await Persist.open();
+    let d = await Persist.get('data');
+    if (!d) {
+      try { d = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { d = null; }
+      if (d && Persist.db && await Persist.set('data', d)) localStorage.removeItem(STORE_KEY);
+    }
     this.data = this.normalize(d);
   },
 
@@ -63,19 +115,32 @@ const Store = {
   },
 
   save() {
+    clearTimeout(this._timer);
+    this._timer = setTimeout(() => this.flush(), 120);
+    if (this.onSave) this.onSave();
+    return true;
+  },
+
+  async flush() {
+    clearTimeout(this._timer);
+    if (Persist.db) {
+      if (await Persist.set('data', this.data)) return true;
+    }
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(this.data));
       return true;
     } catch (e) {
-      alert('Gagal menyimpan data! Memori browser mungkin penuh. Segera buat backup di menu Pengaturan.');
+      alert('Gagal menyimpan data! Memori HP mungkin penuh. Segera buat backup di menu Pengaturan.');
       return false;
     }
   },
 
   nextNo(kind) {
     const c = this.data.settings.counters;
-    c[kind] = (c[kind] || 0) + 1;
     const prefix = kind === 'sale' ? 'J' : 'P';
+    const list = kind === 'sale' ? this.data.sales : this.data.orders;
+    const maxUsed = list.reduce((m, x) => Math.max(m, parseInt(String(x.no || '').slice(2), 10) || 0), 0);
+    c[kind] = Math.max(c[kind] || 0, maxUsed) + 1;
     return prefix + '-' + String(c[kind]).padStart(4, '0');
   },
 
@@ -349,7 +414,7 @@ const Store = {
         ex.customer = o.customer; ex.orderNo = o.no;
       } else {
         this.data.shopping.push({
-          id: uid(), key, itemId: it ? it.id : null, name: l.name, unit: l.unit, qty: l.qty,
+          id: 'o_' + o.id + '_' + l.id, key, itemId: it ? it.id : null, name: l.name, unit: l.unit, qty: l.qty,
           price: it ? it.buyPrice : 0, orderId: o.id, lineId: l.id, orderNo: o.no,
           customer: o.customer, checked: false
         });
@@ -365,7 +430,7 @@ const Store = {
       const target = (Number(it.minStock) || 0) * 2;
       const qty = Math.max(1, Math.ceil(target - (Number(it.stock) || 0)));
       this.data.shopping.push({
-        id: uid(), key: 'l:' + it.id, itemId: it.id, name: it.name, unit: it.unit, qty,
+        id: 'l_' + it.id, key: 'l:' + it.id, itemId: it.id, name: it.name, unit: it.unit, qty,
         price: it.buyPrice || 0, orderId: null, checked: false
       });
       n++;

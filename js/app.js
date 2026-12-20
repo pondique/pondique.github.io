@@ -1,9 +1,6 @@
 /* Tampilan & navigasi aplikasi toko bangunan. */
 'use strict';
 
-Store.load();
-Store.syncShopping();
-
 /* ================= Utilitas ================= */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -154,6 +151,9 @@ const routes = [
 
 let lastPath = null;
 function render() {
+  if (Cloud.enabled && Cloud.phase !== 'ready') return renderGate();
+  document.body.classList.remove('gate');
+  updateSyncBadge();
   const hash = location.hash.slice(1) || '/';
   const [path, qs] = hash.split('?');
   const params = new URLSearchParams(qs || '');
@@ -212,7 +212,7 @@ function viewHome() {
           <a class="btn primary big" href="#/barang/baru">➕ Tambah barang pertama</a>
           <button class="btn big" data-action="import-csv">📄 Impor daftar barang dari Excel (CSV)</button>
           <button class="btn big" data-action="import-backup">♻️ Pulihkan dari file backup</button>
-          <button class="btn ghost" data-action="sample-data">🧪 Coba dulu dengan contoh data</button>
+          ${Cloud.enabled ? '' : '<button class="btn ghost" data-action="sample-data">🧪 Coba dulu dengan contoh data</button>'}
         </div>
       </div>`
     };
@@ -229,7 +229,7 @@ function viewHome() {
   const daysSinceBackup = lb ? Math.floor((Date.now() - new Date(lb)) / 86400000) : null;
 
   let html = `<p class="hello">${esc(dateStr)}</p>`;
-  if (daysSinceBackup === null || daysSinceBackup >= 7) {
+  if (!Cloud.enabled && (daysSinceBackup === null || daysSinceBackup >= 7)) {
     html += `<div class="banner warn">💾 ${lb ? `Backup terakhir ${daysSinceBackup} hari lalu.` : 'Data belum pernah di-backup.'} Data hanya tersimpan di HP ini — buat backup agar aman.
       <button class="btn small" data-action="backup">Backup sekarang</button></div>`;
   }
@@ -1341,9 +1341,19 @@ function viewSettings() {
       <label>Stok minimum bawaan untuk barang baru<input name="defaultMinStock" inputmode="decimal" value="${fmtNum(st.defaultMinStock)}"></label>
       <button class="btn primary block">💾 Simpan pengaturan</button>
     </form>
+    ${Cloud.enabled ? `<section class="card">
+      <h3>☁️ Akun online</h3>
+      <p>Masuk sebagai <b>${esc(Cloud.user && Cloud.user.email)}</b></p>
+      <p class="small">${syncStatusText()}</p>
+      <p class="muted small">Data tersimpan otomatis secara online dan bisa dilihat dari HP lain yang masuk dengan akun yang diizinkan.</p>
+      <button class="btn block" data-action="sign-out">🚪 Keluar dari akun</button>
+    </section>` : `<section class="card">
+      <h3>📱 Mode offline</h3>
+      <p class="muted small">Data hanya tersimpan di HP ini. Versi online (bisa dipantau dari HP lain) bisa diaktifkan dengan mengisi <b>js/firebase-config.js</b> — lihat panduan SETUP-FIREBASE.md di GitHub.</p>
+    </section>`}
     <section class="card">
       <h3>💾 Backup data</h3>
-      <p class="muted small">Data tersimpan di HP ini saja. Buat backup secara rutin dan kirim ke WA/Google Drive supaya aman jika HP rusak atau hilang.
+      <p class="muted small">${Cloud.enabled ? 'Data sudah tersimpan online. Backup ke file tetap bisa dibuat sebagai cadangan tambahan.' : 'Data tersimpan di HP ini saja. Buat backup secara rutin dan kirim ke WA/Google Drive supaya aman jika HP rusak atau hilang.'}
       ${st.lastBackup ? '<br>Backup terakhir: <b>' + fmtDateTime(st.lastBackup) + '</b>' : '<br><b>Belum pernah backup.</b>'}</p>
       <div class="stack">
         <button class="btn primary block" data-action="backup">💾 Buat / kirim backup</button>
@@ -1477,7 +1487,7 @@ actions['cat-del'] = el => {
   refresh();
 };
 actions['reset-all'] = () => {
-  if (!confirm('HAPUS SEMUA DATA? Barang, penjualan, pesanan, dan riwayat akan hilang.\nPastikan sudah membuat backup.')) return;
+  if (!confirm('HAPUS SEMUA DATA? Barang, penjualan, pesanan, dan riwayat akan hilang.' + (Cloud.enabled ? '\nData ONLINE juga ikut terhapus, termasuk di semua HP lain.' : '') + '\nPastikan sudah membuat backup.')) return;
   if (prompt('Ketik HAPUS untuk konfirmasi:') !== 'HAPUS') return;
   Store.resetAll();
   ui.cart = emptyCart();
@@ -1530,9 +1540,153 @@ actions['sample-data'] = () => {
   render();
 };
 
+/* ================= Online: layar masuk & status ================= */
+function syncStatusText() {
+  const n = Cloud.pendingCount();
+  switch (Cloud.status) {
+    case 'saving': return '⏳ Menyimpan ' + n + ' perubahan ke online…';
+    case 'offline': return n ? '📴 Tidak ada sinyal — ' + n + ' perubahan akan dikirim otomatis saat ada sinyal.' : '📴 Tidak ada sinyal. Data tetap tersimpan di HP.';
+    case 'error': return '⚠️ ' + esc(Cloud.error || 'Gagal sinkron.');
+    default: return '✅ Semua data sudah tersimpan online.';
+  }
+}
+
+function updateSyncBadge() {
+  const b = $('#sync');
+  if (!b) return;
+  b.hidden = !(Cloud.enabled && Cloud.phase === 'ready');
+  const icon = { saving: '⏳', offline: '📴', error: '⚠️' }[Cloud.status] || '☁️';
+  b.textContent = icon;
+  b.className = 'icon-btn sync ' + Cloud.status;
+  b.setAttribute('aria-label', 'Status online: ' + syncStatusText().replace(/<[^>]+>/g, ''));
+}
+
+actions['sync-info'] = () => {
+  openModal('Status online', `<p>${syncStatusText()}</p>
+    <p class="muted small">Masuk sebagai ${esc(Cloud.user && Cloud.user.email)}</p>
+    <button class="btn block" data-action="sync-now">🔄 Sinkron sekarang</button>`);
+};
+actions['sync-now'] = () => { Cloud.push(); Cloud.listen(); closeModal(); toast('Sinkron dimulai'); };
+actions['sign-out'] = async () => {
+  const n = Cloud.pendingCount();
+  if (n && !confirm(n + ' perubahan belum terkirim ke online dan akan HILANG jika keluar sekarang. Tetap keluar?')) return;
+  if (!n && !confirm('Keluar dari akun? Data di HP ini akan dihapus (data online tetap aman).')) return;
+  await Cloud.signOut();
+  ui.cart = emptyCart();
+  history.replaceState(null, '', '#/');
+  render();
+};
+
+function renderGate() {
+  document.body.classList.add('gate');
+  $('#back').hidden = true;
+  $('#head-action').innerHTML = '';
+  updateSyncBadge();
+  closeModal();
+  const view = $('#view');
+  const p = Cloud.phase;
+  $('#title').textContent = 'Toko Bangunan';
+  if (p === 'login') {
+    view.innerHTML = `<form id="loginForm" class="form card login">
+      <h2>Masuk</h2>
+      <p class="muted">Masuk dengan email & password yang sudah didaftarkan untuk toko.</p>
+      <label>Email<input name="email" type="email" autocomplete="username" required inputmode="email"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="loginErr" class="warn-text" hidden></p>
+      <button class="btn primary big block">Masuk</button>
+      <button type="button" class="btn ghost block" data-action="forgot">Lupa password?</button>
+    </form>`;
+    $('#loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      const btn = $('button.primary', f);
+      btn.disabled = true; btn.textContent = 'Memeriksa…';
+      try { await Cloud.signIn(f.email.value, f.password.value); }
+      catch (err) {
+        const el = $('#loginErr'); el.hidden = false; el.textContent = authErrorText(err);
+        btn.disabled = false; btn.textContent = 'Masuk';
+      }
+    });
+    return;
+  }
+  if (p === 'choose') {
+    const j = Cloud.joinInfo || {};
+    view.innerHTML = `<div class="card">
+      <h2>Data di HP ini</h2>
+      <p>HP ini sudah berisi data (<b>${j.items} barang, ${j.sales} penjualan, ${j.orders} pesanan</b>), dan data toko online juga sudah ada.</p>
+      <p>Mau diapakan data di HP ini?</p>
+      <div class="stack">
+        <button class="btn primary big" data-action="join" data-mode="online">☁️ Pakai data online saja<br><small>data di HP ini dibuang (cocok untuk HP pemantau)</small></button>
+        <button class="btn big" data-action="join" data-mode="merge">➕ Gabungkan ke data online<br><small>data di HP ini ikut dikirim ke online</small></button>
+      </div>
+    </div>`;
+    return;
+  }
+  if (p === 'error') {
+    view.innerHTML = `<div class="card"><h2>⚠️ Belum bisa masuk</h2><p>${esc(Cloud.error)}</p>
+      <div class="stack"><button class="btn primary big" data-action="reload">🔄 Coba lagi</button>
+      ${Cloud.user ? '<button class="btn" data-action="gate-sign-out">🚪 Masuk dengan akun lain</button>' : ''}</div></div>`;
+    return;
+  }
+  const msg = { loading: 'Mengambil data toko dari online…', checking: 'Memeriksa akun…' }[p] || 'Menyiapkan aplikasi…';
+  view.innerHTML = `<div class="empty"><div class="spinner"></div><p>${msg}</p></div>`;
+}
+
+actions['join'] = el => {
+  const mode = el.dataset.mode;
+  if (mode === 'online' && !confirm('Data di HP ini akan dibuang dan diganti data online. Lanjutkan?')) return;
+  if (mode === 'online') ui.cart = emptyCart();
+  Cloud.join(mode);
+};
+actions['reload'] = () => location.reload();
+actions['forgot'] = async () => {
+  const email = ($('#loginForm') && $('#loginForm').email.value.trim()) || (prompt('Email akun:') || '').trim();
+  if (!email) return alert('Isi email dulu.');
+  try { await Cloud.resetPassword(email); alert('Link untuk membuat password baru sudah dikirim ke ' + email + '. Cek kotak masuk/spam.'); }
+  catch (err) { alert(authErrorText(err)); }
+};
+actions['gate-sign-out'] = async () => { await Cloud.signOut(); render(); };
+
+/* Data dari HP lain: perbarui layar, kecuali sedang mengisi formulir */
+let pendingRefresh = false;
+function isEditing() {
+  const a = document.activeElement;
+  if ($('#modal')) return true;
+  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
+  return /\/(baru|edit)$/.test(location.hash);
+}
+function onRemoteData() {
+  if (isEditing()) { pendingRefresh = true; return; }
+  refresh();
+}
+document.addEventListener('focusout', () => {
+  setTimeout(() => { if (pendingRefresh && !isEditing()) { pendingRefresh = false; refresh(); } }, 300);
+});
+window.addEventListener('hashchange', () => { pendingRefresh = false; });
+
 /* ================= Mulai ================= */
-if (!location.hash) history.replaceState(null, '', '#/');
-render();
+async function boot() {
+  if (!location.hash) history.replaceState(null, '', '#/');
+  await Store.load();
+  Store.syncShopping();
+  if (Cloud.enabled) {
+    let lastPhase = null;
+    Store.onSave = () => Cloud.schedulePush();
+    Cloud.onData = onRemoteData;
+    Cloud.onChange = () => {
+      if (Cloud.phase !== lastPhase) { lastPhase = Cloud.phase; render(); }
+      else updateSyncBadge();
+    };
+    render();
+    Cloud.start();
+  } else {
+    render();
+  }
+}
+const flushNow = () => { if (Store.data) Store.flush(); };
+window.addEventListener('pagehide', flushNow);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushNow(); });
+boot();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

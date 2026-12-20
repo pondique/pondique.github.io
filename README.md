@@ -17,12 +17,14 @@ Aplikasi web sederhana untuk menggantikan buku catatan toko bangunan. Bisa dibuk
 
 ## Penyimpanan data
 
-Data disimpan **di HP/browser yang dipakai** (localStorage), tidak di server. Artinya:
+Ada dua mode:
 
+**Mode offline** (bawaan, jika `js/firebase-config.js` berisi `null`): data disimpan **di HP/browser yang dipakai** (IndexedDB), tidak di server.
 - Gratis dan tetap bisa dipakai tanpa internet.
-- **Buat backup secara rutin** (menu Lainnya → Pengaturan & Backup → *Buat / kirim backup*), lalu kirim file backupnya ke WhatsApp atau Google Drive. Aplikasi akan mengingatkan kalau sudah 7 hari belum backup.
-- Untuk memantau dari HP lain, pakai tombol *Kirim laporan via WhatsApp*. Bisa juga dengan memulihkan file backup di HP lain (datanya hanya salinan, tidak sinkron otomatis).
-- Jangan hapus data browser (Clear browsing data / Hapus data situs), karena data toko akan ikut terhapus.
+- **Buat backup secara rutin** lewat Lainnya → Pengaturan & Backup → *Buat / kirim backup*. Aplikasi akan mengingatkan kalau sudah 7 hari belum backup.
+- Untuk memantau dari HP lain, pakai tombol *Kirim laporan via WhatsApp*.
+
+**Mode online** (Firebase): data juga disimpan online. Data bisa dilihat dari beberapa HP, tetap aman walaupun HP hilang, dan tetap bisa dipakai tanpa sinyal karena sinkron otomatis begitu ada sinyal. Hanya email yang diizinkan yang bisa masuk. Cara mengaktifkannya ada di **[SETUP-FIREBASE.md](SETUP-FIREBASE.md)**.
 
 ## Memasukkan ratusan barang sekaligus
 
@@ -39,6 +41,10 @@ Buka alamat aplikasi di Chrome, lalu ketuk menu ⋮ dan pilih **Tambahkan ke lay
 Hanya berisi HTML, CSS, dan JavaScript biasa, tanpa proses build. Semua file langsung disajikan oleh GitHub Pages.
 
 - `index.html`: kerangka halaman
-- `js/store.js`: penyimpanan dan logika data (stok, penjualan, pesanan, belanja, CSV, backup)
+- `js/store.js`: penyimpanan di HP (IndexedDB) dan logika data (stok, penjualan, pesanan, belanja, CSV, backup)
+- `js/cloud.js`: sinkron ke Firebase (login email, Firestore, sinkron per catatan dengan penanda waktu server)
+- `js/firebase-config.js`: konfigurasi Firebase (`null` = mode offline)
 - `js/app.js`: tampilan dan navigasi
+- `firestore.rules`: aturan keamanan Firestore (daftar email yang diizinkan)
+- `vendor/firebase/`: Firebase JS SDK 12.19.0 (compat), disimpan di repo agar bisa dipakai offline
 - `sw.js`: service worker untuk mode offline (naikkan versi `CACHE` setiap ada perubahan file)

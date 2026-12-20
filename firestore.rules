@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Aturan keamanan data toko di Firebase Firestore.
+// Hanya email yang tercantum di bawah yang boleh membaca & mengubah data toko.
+// Tulis email dengan huruf kecil semua. Tambah/hapus email sesuai kebutuhan.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function diizinkan() {
+      return request.auth != null
+        && request.auth.token.email in [
+          'email-ayah@gmail.com',
+          'email-kamu@gmail.com'
+        ];
+    }
+
+    match /toko/{document=**} {
+      allow read, write: if diizinkan();
+    }
+  }
+}
