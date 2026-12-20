@@ -485,7 +485,7 @@ function viewItemForm([id]) {
     <label>Kategori
       <select name="category">${categoryOptions(v.category)}<option value="__new">➕ Kategori baru…</option></select></label>
     <div class="grid2">
-      <label>Satuan<input name="unit" list="unitList" value="${esc(v.unit)}" autocomplete="off"></label>
+      <label>Satuan<input name="unit" list="unitList" value="${esc(v.unit)}" autocomplete="off" placeholder="pcs, sak, kg…"><small class="muted">Dijual per bungkus? Tulis mis. <b>5pcs</b>, nanti jadi "pak isi 5 pcs"</small></label>
       ${it ? `<label>Stok<input value="${fmtNum(it.stock)}" disabled><small class="muted">Ubah lewat tombol stok</small></label>`
            : `<label>Stok awal<input name="stock" inputmode="decimal" placeholder="0"></label>`}
     </div>

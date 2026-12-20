@@ -1,5 +1,5 @@
 /* Service worker: membuat aplikasi tetap bisa dibuka tanpa internet. */
-const CACHE = 'toko-bangunan-v2';
+const CACHE = 'toko-bangunan-v3';
 const ASSETS = [
   './', './index.html', './css/style.css', './js/firebase-config.js', './js/store.js', './js/cloud.js', './js/app.js',
   './vendor/firebase/firebase-app-compat.js', './vendor/firebase/firebase-auth-compat.js', './vendor/firebase/firebase-firestore-compat.js',

@@ -12,6 +12,14 @@ const DEFAULT_CATEGORIES = [
 const DEFAULT_UNITS = ['pcs', 'buah', 'sak', 'batang', 'lembar', 'kaleng', 'pail', 'dus', 'meter', 'roll', 'kg', 'liter', 'set', 'unit', 'pak'];
 const DEFAULT_LOCATIONS = ['Mobil Box', 'Gudang', 'Rumah'];
 
+/* Satuan yang diawali angka (mis. "5pcs") membingungkan: "3 5pcs" terbaca 35.
+   Ubah jadi "pak isi 5 pcs" sehingga tampil "3 pak isi 5 pcs". */
+function normalizeUnit(u) {
+  u = String(u ?? '').trim().replace(/\s+/g, ' ');
+  const m = u.match(/^(\d+(?:[.,]\d+)?)\s*([A-Za-z][A-Za-z ]*)$/);
+  return m ? 'pak isi ' + m[1] + ' ' + m[2].trim().toLowerCase() : u;
+}
+
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
@@ -111,6 +119,9 @@ const Store = {
       if (!Array.isArray(out[k])) out[k] = [];
     });
     if (!Array.isArray(out.categories) || !out.categories.length) out.categories = DEFAULT_CATEGORIES.slice();
+    const fixUnit = r => { if (r && typeof r.unit === 'string') { const n = normalizeUnit(r.unit); if (n !== r.unit) r.unit = n; } };
+    out.items.forEach(fixUnit); out.moves.forEach(fixUnit); out.shopping.forEach(fixUnit);
+    [out.sales, out.orders, out.purchases].forEach(list => list.forEach(x => (x.lines || []).forEach(fixUnit)));
     return out;
   },
 
@@ -157,7 +168,7 @@ const Store = {
     const clean = {
       name: String(fields.name || '').trim(),
       category: fields.category || 'Lain-lain',
-      unit: String(fields.unit || 'pcs').trim() || 'pcs',
+      unit: normalizeUnit(fields.unit) || 'pcs',
       buyPrice: Math.max(0, Number(fields.buyPrice) || 0),
       sellPrice: Math.max(0, Number(fields.sellPrice) || 0),
       minStock: Math.max(0, Number(fields.minStock) || 0),
